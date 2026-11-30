@@ -8,7 +8,7 @@ import chess.model.Position;
 import java.util.List;
 
 public abstract sealed class Piece
-        permits pieces.Pawn, pieces.Rook, pieces.Knight, pieces.Bishop, pieces.Queen, pieces.King {
+        permits Pawn, Rook, Knight, Bishop, Queen, King {
 
     private final Color color;
 
@@ -28,9 +28,15 @@ public abstract sealed class Piece
             Position position
     );
 
-    protected abstract PieceType getType();
+    public abstract PieceType getType();
 
-    protected void addMoveIfValid(Board board, Position from, int row, int col, List<Move> moves) {
+    protected void addMoveIfValid(
+            Board board,
+            Position from,
+            int row,
+            int col,
+            List<Move> moves
+    ) {
         if (!Position.isInside(row, col)) {
             return;
         }
@@ -43,5 +49,32 @@ public abstract sealed class Piece
         }
     }
 
-    protected void addSlidingMoves
+    protected void addSlidingMoves(
+            Board board,
+            Position from,
+            int[][] directions,
+            List<Move> moves
+    ) {
+        for (int[] direction : directions) {
+            int row = from.row() + direction[0];
+            int col = from.column() + direction[1];
+
+            while (Position.isInside(row, col)) {
+                Position target = new Position(row, col);
+                Piece occupant = board.getPiece(target);
+
+                if (occupant == null) {
+                    moves.add(new Move(from, target));
+                } else {
+                    if (occupant.getColor() != getColor()) {
+                        moves.add(new Move(from, target));
+                    }
+                    break;
+                }
+
+                row += direction[0];
+                col += direction[1];
+            }
+        }
+    }
 }

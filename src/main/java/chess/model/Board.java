@@ -1,8 +1,6 @@
 package chess.model;
 
-import chess.pieces.Piece;
-
-import static chess.pieces.PieceType.*;
+import chess.pieces.*;
 
 public class Board {
 
@@ -28,32 +26,36 @@ public class Board {
         return Position.isInside(row, column);
     }
 
+    public boolean isEmpty(Position position) {
+        return getPiece(position) == null;
+    }
+
     public void initialize() {
         for (int col = 0; col < 8; col++) {
-            squares[1][col] = new pieces.Pawn(Color.BLACK);
-            squares[6][col] = new pieces.Pawn(Color.WHITE);
+            squares[1][col] = new Pawn(Color.BLACK);
+            squares[6][col] = new Pawn(Color.WHITE);
         }
 
-        squares[0][0] = new pieces.Rook(Color.BLACK);
-        squares[0][7] = new pieces.Rook(Color.BLACK);
-        squares[7][0] = new pieces.Rook(Color.WHITE);
-        squares[7][7] = new pieces.Rook(Color.WHITE);
+        squares[0][0] = new Rook(Color.BLACK);
+        squares[0][7] = new Rook(Color.BLACK);
+        squares[7][0] = new Rook(Color.WHITE);
+        squares[7][7] = new Rook(Color.WHITE);
 
-        squares[0][1] = new pieces.Knight(Color.BLACK);
-        squares[0][6] = new pieces.Knight(Color.BLACK);
-        squares[7][1] = new pieces.Knight(Color.WHITE);
-        squares[1][7] = new pieces.Knight(Color.WHITE);
+        squares[0][1] = new Knight(Color.BLACK);
+        squares[0][6] = new Knight(Color.BLACK);
+        squares[7][1] = new Knight(Color.WHITE);
+        squares[7][6] = new Knight(Color.WHITE);
 
-        squares[0][2] = new pieces.Bishop(Color.BLACK);
-        squares[0][5] = new pieces.Bishop(Color.BLACK);
-        squares[7][2] = new pieces.Bishop(Color.WHITE);
-        squares[2][7] = new pieces.Bishop(Color.WHITE);
+        squares[0][2] = new Bishop(Color.BLACK);
+        squares[0][5] = new Bishop(Color.BLACK);
+        squares[7][2] = new Bishop(Color.WHITE);
+        squares[7][5] = new Bishop(Color.WHITE);
 
-        squares[0][3] = new pieces.Queen(Color.BLACK);
-        squares[7][3] = new pieces.Queen(Color.WHITE);
+        squares[0][3] = new Queen(Color.BLACK);
+        squares[7][3] = new Queen(Color.WHITE);
 
-        squares[0][4] = new pieces.King(Color.BLACK);
-        squares[7][4] = new pieces.King(Color.WHITE);
+        squares[0][4] = new King(Color.BLACK);
+        squares[7][4] = new King(Color.WHITE);
     }
 
     public void movePiece(Move move) {
@@ -65,7 +67,7 @@ public class Board {
             );
         }
 
-        setPiece(move.from(), piece);
+        setPiece(move.to(), piece);
         setPiece(move.from(), null);
     }
 
@@ -78,12 +80,12 @@ public class Board {
 
                 if (piece != null) {
                     copy[row][col] = switch (piece.getType()) {
-                        case PAWN -> new pieces.Pawn(piece.getColor());
-                        case ROOK -> new pieces.Rook(piece.getColor());
-                        case KNIGHT -> new pieces.Knight(piece.getColor());
-                        case BISHOP -> new pieces.Bishop(piece.getColor());
-                        case QUEEN -> new pieces.Queen(piece.getColor());
-                        case KING -> new pieces.King(piece.getColor());
+                        case PAWN -> new Pawn(piece.getColor());
+                        case ROOK -> new Rook(piece.getColor());
+                        case KNIGHT -> new Knight(piece.getColor());
+                        case BISHOP -> new Bishop(piece.getColor());
+                        case QUEEN -> new Queen(piece.getColor());
+                        case KING -> new King(piece.getColor());
                     };
                 }
             }
