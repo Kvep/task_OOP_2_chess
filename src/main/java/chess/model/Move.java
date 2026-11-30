@@ -2,9 +2,17 @@ package chess.model;
 
 import chess.pieces.PieceType;
 
+/**
+ * Неизменяемое описание шахматного хода.
+ *
+ * promotion задаёт фигуру, в которую превращается пешка.
+ * Для обычного хода promotion равен null.
+ */
 public record Move(
-    Position from, Position to, PieceType promotion
-    ) {
+        Position from,
+        Position to,
+        PieceType promotion
+) {
 
     public Move {
         if (from == null || to == null) {
@@ -19,11 +27,11 @@ public record Move(
             );
         }
 
-        if (promotion != null &&
-                promotion != PieceType.QUEEN &&
-                promotion != PieceType.ROOK &&
-                promotion != PieceType.BISHOP &&
-                promotion != PieceType.KNIGHT) {
+        if (promotion != null
+                && promotion != PieceType.QUEEN
+                && promotion != PieceType.ROOK
+                && promotion != PieceType.BISHOP
+                && promotion != PieceType.KNIGHT) {
             throw new IllegalArgumentException(
                     "Invalid promotion piece"
             );
@@ -32,5 +40,12 @@ public record Move(
 
     public Move(Position from, Position to) {
         this(from, to, null);
+    }
+
+    public String toCoordinateNotation() {
+        return from.toAlgebraic() + to.toAlgebraic()
+                + (promotion == null
+                ? ""
+                : promotion.name().toLowerCase());
     }
 }

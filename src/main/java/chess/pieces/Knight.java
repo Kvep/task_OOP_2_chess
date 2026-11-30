@@ -8,6 +8,9 @@ import chess.model.Position;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Шахматный конь.
+ */
 public final class Knight extends Piece {
 
     private static final int[][] OFFSETS = {
@@ -32,8 +35,8 @@ public final class Knight extends Piece {
 
     @Override
     public List<Move> getPossibleMoves(
-           Board board,
-           Position position
+            Board board,
+            Position position
     ) {
         List<Move> moves = new ArrayList<>();
 

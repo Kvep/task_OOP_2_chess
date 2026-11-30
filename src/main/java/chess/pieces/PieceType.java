@@ -1,5 +1,8 @@
 package chess.pieces;
 
+/**
+ * Типы шахматных фигур.
+ */
 public enum PieceType {
     PAWN,
     ROOK,

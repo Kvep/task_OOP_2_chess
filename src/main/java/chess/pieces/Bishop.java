@@ -10,6 +10,9 @@ import chess.pieces.PieceType;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Шахматный слон.
+ */
 public final class Bishop extends Piece {
 
     private static final int[][] DIRECTIONS = {
@@ -34,15 +37,7 @@ public final class Bishop extends Piece {
             Position position
     ) {
         List<Move> moves = new ArrayList<>();
-
-        addSlidingMoves(
-                board,
-                position,
-                DIRECTIONS,
-                moves
-        );
-
+        addSlidingMoves(board, position, DIRECTIONS, moves);
         return moves;
     }
-
 }

@@ -2,6 +2,12 @@ package chess.model;
 
 import chess.pieces.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Шахматная доска 8x8.
+ */
 public class Board {
 
     private final Piece[][] squares;
@@ -15,10 +21,16 @@ public class Board {
     }
 
     public Piece getPiece(Position position) {
+        if (position == null) {
+            throw new IllegalArgumentException("Position cannot be null");
+        }
         return squares[position.row()][position.column()];
     }
 
     public void setPiece(Position position, Piece piece) {
+        if (position == null) {
+            throw new IllegalArgumentException("Position cannot be null");
+        }
         squares[position.row()][position.column()] = piece;
     }
 
@@ -30,7 +42,23 @@ public class Board {
         return getPiece(position) == null;
     }
 
+    /**
+     * Очищает доску.
+     */
+    public void clear() {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                squares[row][col] = null;
+            }
+        }
+    }
+
+    /**
+     * Расставляет фигуры в начальной позиции.
+     */
     public void initialize() {
+        clear();
+
         for (int col = 0; col < 8; col++) {
             squares[1][col] = new Pawn(Color.BLACK);
             squares[6][col] = new Pawn(Color.WHITE);
@@ -58,12 +86,16 @@ public class Board {
         squares[7][4] = new King(Color.WHITE);
     }
 
+    /**
+     * Перемещает фигуру без проверки шахматных правил.
+     * Проверку допустимости выполняет ChessEngine.
+     */
     public void movePiece(Move move) {
         Piece piece = getPiece(move.from());
 
         if (piece == null) {
             throw new IllegalArgumentException(
-                    "No piece at source position"
+                    "No piece at source position: " + move.from()
             );
         }
 
@@ -71,15 +103,35 @@ public class Board {
         setPiece(move.from(), null);
     }
 
+    /**
+     * Возвращает все занятые клетки.
+     */
+    public List<Position> getOccupiedPositions() {
+        List<Position> result = new ArrayList<>();
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if (squares[row][col] != null) {
+                    result.add(new Position(row, col));
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Создаёт независимую копию доски.
+     */
     public Board copy() {
-        Piece[][] copy = new Piece[8][8];
+        Piece[][] copiedSquares = new Piece[8][8];
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 Piece piece = squares[row][col];
 
                 if (piece != null) {
-                    copy[row][col] = switch (piece.getType()) {
+                    copiedSquares[row][col] = switch (piece.getType()) {
                         case PAWN -> new Pawn(piece.getColor());
                         case ROOK -> new Rook(piece.getColor());
                         case KNIGHT -> new Knight(piece.getColor());
@@ -91,6 +143,44 @@ public class Board {
             }
         }
 
-        return new Board(copy);
+        return new Board(copiedSquares);
+    }
+
+    /**
+     * Возвращает текстовое представление доски.
+     */
+    @Override
+    public String toString() {
+        StringBuilder result = new StringBuilder();
+
+        for (int row = 0; row < 8; row++) {
+            result.append(8 - row).append(' ');
+
+            for (int col = 0; col < 8; col++) {
+                Piece piece = squares[row][col];
+
+                result.append(piece == null ? ". " : pieceSymbol(piece) + " ");
+            }
+
+            result.append('\n');
+        }
+
+        result.append("  a b c d e f g h");
+        return result.toString();
+    }
+
+    private String pieceSymbol(Piece piece) {
+        String symbol = switch (piece.getType()) {
+            case KING -> "K";
+            case QUEEN -> "Q";
+            case ROOK -> "R";
+            case BISHOP -> "B";
+            case KNIGHT -> "N";
+            case PAWN -> "P";
+        };
+
+        return piece.getColor() == Color.WHITE
+                ? symbol
+                : symbol.toLowerCase();
     }
 }

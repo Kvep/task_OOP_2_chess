@@ -8,6 +8,9 @@ import chess.model.Color;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Шахматная ладья.
+ */
 public final class Rook extends Piece {
 
     private static final int[][] DIRECTIONS = {
@@ -32,9 +35,7 @@ public final class Rook extends Piece {
             Position position
     ) {
         List<Move> moves = new ArrayList<>();
-
         addSlidingMoves(board, position, DIRECTIONS, moves);
-
         return moves;
     }
 }

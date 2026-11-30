@@ -7,6 +7,9 @@ import chess.model.Position;
 
 import java.util.List;
 
+/**
+ * Базовый закрытый класс шахматной фигуры.
+ */
 public abstract sealed class Piece
         permits Pawn, Rook, Knight, Bishop, Queen, King {
 
@@ -23,6 +26,11 @@ public abstract sealed class Piece
         return color;
     }
 
+    /**
+     * Возвращает псевдолегальные ходы фигуры.
+     * Проверка того, не остаётся ли собственный король под шахом,
+     * выполняется движком.
+     */
     public abstract List<Move> getPossibleMoves(
             Board board,
             Position position
@@ -44,7 +52,10 @@ public abstract sealed class Piece
         Position target = new Position(row, col);
         Piece occupant = board.getPiece(target);
 
-        if (occupant == null || occupant.getColor() != getColor()) {
+        // Нельзя брать собственную фигуру или короля противника.
+        if (occupant == null
+                || (occupant.getColor() != color
+                && occupant.getType() != PieceType.KING)) {
             moves.add(new Move(from, target));
         }
     }
@@ -66,7 +77,8 @@ public abstract sealed class Piece
                 if (occupant == null) {
                     moves.add(new Move(from, target));
                 } else {
-                    if (occupant.getColor() != getColor()) {
+                    if (occupant.getColor() != color
+                            && occupant.getType() != PieceType.KING) {
                         moves.add(new Move(from, target));
                     }
                     break;

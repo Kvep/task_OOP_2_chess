@@ -8,6 +8,9 @@ import chess.model.Position;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Шахматный король.
+ */
 public final class King extends Piece {
 
     private static final int[][] DIRECTIONS = {
@@ -46,7 +49,8 @@ public final class King extends Piece {
                     moves
             );
         }
+
+        // Рокировка добавляется движком после проверки условий.
         return moves;
     }
-
 }
