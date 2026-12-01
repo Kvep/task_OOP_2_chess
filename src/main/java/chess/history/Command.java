@@ -1,4 +1,13 @@
-package history;
+package chess.history;
 
-public class Command {
+/**
+ * Интерфейс паттерна Command.
+ */
+public interface Command {
+
+    void execute();
+
+    void undo();
+
+    void redo();
 }
