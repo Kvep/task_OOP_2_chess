@@ -11,7 +11,7 @@ import java.util.List;
 public class GameController {
 
     private GameState state;
-    private ChessEngine engine;
+    private ChessEngine engine; // движок, рассчитывает и выполняет ходы
 
     public GameController() {
         this(new GameState());

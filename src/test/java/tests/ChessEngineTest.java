@@ -57,6 +57,11 @@ class ChessEngineTest {
         return state;
     }
 
+    /**
+     * Тест 1: В начальной позиции 20 легальных ходов.
+     * Проверяет, что из начальной расстановки возможно ровно 20 ходов
+     * (16 ходов пешками + 4 хода конями).
+     */
     @Test
     void initialBoardContainsTwentyLegalMoves() {
         ChessEngine engine = new ChessEngine();
@@ -64,6 +69,11 @@ class ChessEngineTest {
         assertEquals(20, engine.getLegalMoves().size());
     }
 
+    /**
+     * Тест 2: На доске 16 пешек.
+     * Проверяет, что в начальной расстановке ровно 16 пешек
+     * (по 8 у каждой стороны).
+     */
     @Test
     void initialBoardContainsSixteenPawns() {
         Board board = new GameState().getBoard();
@@ -76,6 +86,11 @@ class ChessEngineTest {
         assertEquals(16, pawns);
     }
 
+    /**
+     * Тест 3: На доске 32 фигуры.
+     * Проверяет, что в начальной расстановке ровно 32 фигуры
+     * (16 белых + 16 чёрных).
+     */
     @Test
     void initialBoardContainsThirtyTwoPieces() {
         Board board = new GameState().getBoard();
@@ -83,6 +98,10 @@ class ChessEngineTest {
         assertEquals(32, board.getOccupiedPositions().size());
     }
 
+    /**
+     * Тест 4: Белая пешка может пойти на две клетки с начальной позиции.
+     * Проверяет, что ход e2e4 возможен.
+     */
     @Test
     void whitePawnCanMoveTwoSquaresInitially() {
         ChessEngine engine = new ChessEngine();
@@ -90,6 +109,10 @@ class ChessEngineTest {
         assertNotNull(move(engine, "e2", "e4"));
     }
 
+    /**
+     * Тест 5: Белая пешка не может пойти на три клетки.
+     * Проверяет, что ход e2e5 нелегален.
+     */
     @Test
     void whitePawnCannotMoveThreeSquares() {
         ChessEngine engine = new ChessEngine();
@@ -100,6 +123,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 6: Белый конь может ходить с начальной позиции.
+     * Проверяет, что ход g1f3 легален.
+     */
     @Test
     void whiteKnightCanMoveInitially() {
         ChessEngine engine = new ChessEngine();
@@ -112,6 +139,11 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 7: Пешка не может перепрыгнуть другую фигуру.
+     * Проверяет, что пешка e2 не может пойти на e4,
+     * если на e3 стоит другая пешка.
+     */
     @Test
     void pawnCannotJumpOverAnotherPiece() {
         GameState state = emptyState();
@@ -134,6 +166,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 8: Игрок не может ходить фигурой противника.
+     * Проверяет, что белые не могут ходить чёрной пешкой с e7.
+     */
     @Test
     void playerCannotMoveOpponentsPiece() {
         ChessEngine engine = new ChessEngine();
@@ -143,6 +179,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 9: Нелегальный ход бросает исключение.
+     * Проверяет, что makeMove(e2e5) бросает IllegalArgumentException.
+     */
     @Test
     void illegalMoveThrowsException() {
         ChessEngine engine = new ChessEngine();
@@ -158,6 +198,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 10: Ход меняет доску.
+     * После e2e4 клетка e2 пуста, а на e4 стоит пешка.
+     */
     @Test
     void movingPieceChangesBoard() {
         ChessEngine engine = new ChessEngine();
@@ -176,6 +220,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 11: Игрок меняется после хода.
+     * После хода белых ход переходит к чёрным.
+     */
     @Test
     void playerChangesAfterMove() {
         ChessEngine engine = new ChessEngine();
@@ -185,6 +233,10 @@ class ChessEngineTest {
         assertEquals(Color.BLACK, engine.getState().getCurrentPlayer());
     }
 
+    /**
+     * Тест 12: Номер полного хода меняется после хода чёрных.
+     * После e2e4 и e7e5 fullMoveNumber == 2.
+     */
     @Test
     void fullMoveNumberChangesAfterBlackMove() {
         ChessEngine engine = new ChessEngine();
@@ -195,6 +247,10 @@ class ChessEngineTest {
         assertEquals(2, engine.getState().getFullMoveNumber());
     }
 
+    /**
+     * Тест 13: halfMoveClock сбрасывается после хода пешкой.
+     * После e2e4 halfMoveClock == 0.
+     */
     @Test
     void halfMoveClockResetsAfterPawnMove() {
         ChessEngine engine = new ChessEngine();
@@ -204,6 +260,10 @@ class ChessEngineTest {
         assertEquals(0, engine.getState().getHalfMoveClock());
     }
 
+    /**
+     * Тест 14: passantTarget создаётся после двойного хода пешки.
+     * После e2e4 passantTarget == e3.
+     */
     @Test
     void enPassantTargetIsCreatedAfterDoublePawnMove() {
         ChessEngine engine = new ChessEngine();
@@ -216,6 +276,11 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 15: Взятие на проходе работает.
+     * После e2e4, a7a6, e4e5, d7d5 белая пешка может взять на d6,
+     * и чёрная пешка с d5 удаляется.
+     */
     @Test
     void enPassantCaptureWorks() {
         ChessEngine engine = new ChessEngine();
@@ -240,6 +305,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 16: Короткая рокировка работает.
+     * После e1g1 король на g1, ладья на f1.
+     */
     @Test
     void kingSideCastlingWorks() {
         GameState state = emptyState();
@@ -266,6 +335,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 17: Права на рокировку исчезают после хода короля.
+     * После e1e2 белые теряют право на обе рокировки.
+     */
     @Test
     void castlingRightsDisappearAfterKingMoves() {
         GameState state = emptyState();
@@ -285,6 +358,10 @@ class ChessEngineTest {
         assertFalse(state.canCastle(Color.WHITE, false));
     }
 
+    /**
+     * Тест 18: Король не может рокироваться через атакованную клетку.
+     * Чёрная ладья на f8 атакует f1, поэтому рокировка e1g1 невозможна.
+     */
     @Test
     void kingCannotCastleThroughAttackedSquare() {
         GameState state = emptyState();
@@ -311,6 +388,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 19: У пешки 4 варианта превращения.
+     * Пешка на a7 может превратиться в ферзя, ладью, слона или коня.
+     */
     @Test
     void pawnHasFourPromotionOptions() {
         GameState state = emptyState();
@@ -335,6 +416,10 @@ class ChessEngineTest {
         assertEquals(4, promotions);
     }
 
+    /**
+     * Тест 20: Пешка может превратиться в ферзя.
+     * После a7a8q на a8 стоит ферзь.
+     */
     @Test
     void pawnCanPromoteToQueen() {
         GameState state = emptyState();
@@ -365,6 +450,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 21: Король не может пойти под шах.
+     * Чёрная ладья на e8 атакует e2, поэтому ход e1e2 невозможен.
+     */
     @Test
     void kingCannotMoveIntoCheck() {
         GameState state = emptyState();
@@ -394,6 +483,11 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 22: Связанная фигура не может открыть короля.
+     * Белая ладья на e2 связана чёрной ладьёй на e8,
+     * поэтому ход e2d2 невозможен.
+     */
     @Test
     void pinnedPieceCannotExposeKing() {
         GameState state = emptyState();
@@ -428,6 +522,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 23: Мат «дурака» заканчивает игру победой чёрных.
+     * После f2f3, e7e5, g2g4, d8h4 — мат, результат 0-1.
+     */
     @Test
     void foolsMateEndsGameWithBlackWin() {
         ChessEngine engine = new ChessEngine();
@@ -441,6 +539,10 @@ class ChessEngineTest {
         assertEquals("0-1", engine.getState().getResult());
     }
 
+    /**
+     * Тест 24: Правило 50 ходов определяется.
+     * Если halfMoveClock == 100, объявляется ничья.
+     */
     @Test
     void fiftyMoveRuleIsDetected() {
         GameState state = emptyState();
@@ -451,6 +553,11 @@ class ChessEngineTest {
         assertTrue(engine.isDrawByFiftyMoveRule());
     }
 
+    /**
+     * Тест 25: Троекратное повторение определяется.
+     * После двух циклов ходов конями позиция повторяется 3 раза,
+     * объявляется ничья.
+     */
     @Test
     void threefoldRepetitionIsDetected() {
         ChessEngine engine = new ChessEngine();
@@ -466,6 +573,11 @@ class ChessEngineTest {
         assertEquals("1/2-1/2", engine.getState().getResult());
     }
 
+    /**
+     * Тест 26: Копия GameState сохраняет права на рокировку.
+     * После setCastlingRight(WHITE, true, false) копия тоже
+     * не может рокироваться в короткую сторону.
+     */
     @Test
     void gameStateCopyPreservesCastlingRights() {
         GameState state = new GameState();
@@ -477,6 +589,10 @@ class ChessEngineTest {
         assertTrue(copy.canCastle(Color.WHITE, false));
     }
 
+    /**
+     * Тест 27: Копия Board независима от оригинала.
+     * После удаления фигуры с e2 в копии оригинал не меняется.
+     */
     @Test
     void boardCopyIsIndependent() {
         Board original = new GameState().getBoard();
@@ -487,6 +603,10 @@ class ChessEngineTest {
         assertNotNull(original.getPiece(Position.fromAlgebraic("e2")));
     }
 
+    /**
+     * Тест 28: Некорректная позиция бросает исключение.
+     * new Position(8, 0) бросает IllegalArgumentException.
+     */
     @Test
     void invalidPositionThrowsException() {
         assertThrows(
@@ -495,6 +615,11 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 29: Некорректный ход бросает исключение.
+     * new Move(e2, e2) бросает IllegalArgumentException
+     * (нельзя ходить на ту же клетку).
+     */
     @Test
     void invalidMoveThrowsException() {
         Position e2 = Position.fromAlgebraic("e2");
@@ -505,6 +630,11 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 30: Движок возвращает события без вывода в консоль.
+     * После e2e4 возвращается непустой список событий,
+     * среди которых есть MOVE.
+     */
     @Test
     void engineProducesEventsWithoutConsoleOutput() {
         ChessEngine engine = new ChessEngine();
@@ -517,6 +647,11 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 31: Пат определяется.
+     * Белый король на a1, чёрный король на c2, чёрный ферзь на b3.
+     * Белые не под шахом, но не имеют легальных ходов — пат.
+     */
     @Test
     void stalemateIsDetected() {
         GameState state = emptyState();
@@ -554,6 +689,10 @@ class ChessEngineTest {
 
     // Дополнительные тесты
 
+    /**
+     * Тест 32: Пешка может взять фигуру противника.
+     * После e2e4, d7d5 белая пешка может взять на d5.
+     */
     @Test
     void pawnCanCaptureOpponentPiece() {
         ChessEngine engine = new ChessEngine();
@@ -577,6 +716,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 33: Ладья не может перепрыгнуть свою фигуру.
+     * Ладья на a1 не может пойти на a3, если на a2 стоит пешка.
+     */
     @Test
     void rookCannotJumpOverOwnPiece() {
         GameState state = emptyState();
@@ -601,6 +744,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 34: Слон может ходить по диагонали.
+     * Слон на c1 может пойти на h6 (диагональ).
+     */
     @Test
     void bishopCanMoveDiagonally() {
         GameState state = emptyState();
@@ -620,6 +767,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 35: passantTarget исчезает после хода противника.
+     * После e2e4 passantTarget == e3, после a7a6 — null.
+     */
     @Test
     void enPassantTargetExpiresAfterOpponentMove() {
         ChessEngine engine = new ChessEngine();
@@ -633,6 +784,10 @@ class ChessEngineTest {
         assertNull(engine.getState().getPassantTarget());
     }
 
+    /**
+     * Тест 36: halfMoveClock увеличивается после тихого хода.
+     * После хода ладьёй (a1a2) halfMoveClock увеличивается с 7 до 8.
+     */
     @Test
     void halfMoveClockIncreasesAfterQuietMove() {
         GameState state = emptyState();
@@ -651,6 +806,10 @@ class ChessEngineTest {
         assertEquals(8, state.getHalfMoveClock());
     }
 
+    /**
+     * Тест 37: halfMoveClock сбрасывается после взятия.
+     * После взятия ладьёй пешки (a1a2) halfMoveClock сбрасывается в 0.
+     */
     @Test
     void halfMoveClockResetsAfterCapture() {
         GameState state = emptyState();
@@ -674,6 +833,10 @@ class ChessEngineTest {
         assertEquals(0, state.getHalfMoveClock());
     }
 
+    /**
+     * Тест 38: Ладья теряет право на рокировку после хода.
+     * После хода h1h2 белые теряют право на короткую рокировку.
+     */
     @Test
     void rookCannotCastleAfterItHasMoved() {
         GameState state = emptyState();
@@ -692,6 +855,10 @@ class ChessEngineTest {
         assertFalse(state.canCastle(Color.WHITE, true));
     }
 
+    /**
+     * Тест 39: Рокировка недоступна, если ладья отсутствует.
+     * Если ладьи на h1 нет, рокировка e1g1 невозможна.
+     */
     @Test
     void castlingIsUnavailableWhenRookIsMissing() {
         GameState state = emptyState();
@@ -708,6 +875,11 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 40: Король не может взять фигуру, защищённую королём противника.
+     * Белый король на e1 не может взять ладью на e2,
+     * так как её защищает чёрный король на e3.
+     */
     @Test
     void kingCannotCapturePieceProtectedByEnemyKing() {
         GameState state = emptyState();
@@ -737,6 +909,10 @@ class ChessEngineTest {
         ));
     }
 
+    /**
+     * Тест 41: Король и конь против короля — недостаточный материал.
+     * Мат невозможен, поэтому isInsufficientMaterial() == true.
+     */
     @Test
     void kingAndKnightVersusKingIsInsufficientMaterial() {
         GameState state = emptyState();
@@ -751,6 +927,10 @@ class ChessEngineTest {
         assertTrue(engine.isInsufficientMaterial());
     }
 
+    /**
+     * Тест 42: Король и ладья против короля — достаточный материал.
+     * Мат возможен, поэтому isInsufficientMaterial() == false.
+     */
     @Test
     void kingAndRookVersusKingIsNotInsufficientMaterial() {
         GameState state = emptyState();
@@ -765,6 +945,10 @@ class ChessEngineTest {
         assertFalse(engine.isInsufficientMaterial());
     }
 
+    /**
+     * Тест 43: Нельзя сделать ход после окончания игры.
+     * Если gameOver == true, makeMove бросает IllegalStateException.
+     */
     @Test
     void cannotMakeMoveAfterGameIsOver() {
         GameState state = emptyState();
@@ -783,6 +967,10 @@ class ChessEngineTest {
         );
     }
 
+    /**
+     * Тест 44: Ход чёрных увеличивает fullMoveNumber.
+     * После e2e4 fullMoveNumber == 1, после e7e5 — 2.
+     */
     @Test
     void blackMoveIncreasesFullMoveNumber() {
         ChessEngine engine = new ChessEngine();

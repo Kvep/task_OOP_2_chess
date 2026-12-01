@@ -25,6 +25,11 @@ class ChessBotHistoryTest {
                 .orElseThrow();
     }
 
+    /**
+     * Тест 1: Бот возвращает легальный ход.
+     * Проверяет, что при глубине 1 бот возвращает не null,
+     * и этот ход содержится в списке легальных ходов движка.
+     */
     @Test
     void botReturnsLegalMove() {
         ChessEngine engine = new ChessEngine();
@@ -36,6 +41,11 @@ class ChessBotHistoryTest {
         assertTrue(engine.getLegalMoves().contains(move));
     }
 
+    /**
+     * Тест 2: Бот может искать на два полухода.
+     * Проверяет, что при глубине 2 бот возвращает не null
+     * и легальный ход.
+     */
     @Test
     void botCanSearchTwoPlies() {
         ChessEngine engine = new ChessEngine();
@@ -47,6 +57,10 @@ class ChessBotHistoryTest {
         assertTrue(engine.getLegalMoves().contains(move));
     }
 
+    /**
+     * Тест 3: Параллельный бот возвращает легальный ход.
+     * Проверяет работоспособность chooseMoveParallel (parallelStream).
+     */
     @Test
     void parallelBotReturnsLegalMove() {
         ChessEngine engine = new ChessEngine();
@@ -58,6 +72,11 @@ class ChessBotHistoryTest {
         assertTrue(engine.getLegalMoves().contains(move));
     }
 
+    /**
+     * Тест 4: Последовательный и параллельный поиск детерминированы.
+     * Два бота с одинаковым seed (42L) должны вернуть одинаковый ход
+     * при последовательном и параллельном поиске.
+     */
     @Test
     void sequentialAndParallelSearchAreDeterministic() {
         ChessEngine firstEngine = new ChessEngine();
@@ -73,6 +92,10 @@ class ChessBotHistoryTest {
         assertEquals(sequential, parallel);
     }
 
+    /**
+     * Тест 5: Бот отвергает ход не в свою очередь.
+     * Белый бот бросает IllegalStateException, когда ход чёрных.
+     */
     @Test
     void botRejectsWrongTurn() {
         ChessEngine engine = new ChessEngine();
@@ -86,6 +109,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 6: Бот отвергает некорректную глубину (0).
+     * Проверяет валидацию глубины (должна быть 1..4).
+     */
     @Test
     void botRejectsInvalidDepth() {
         ChessEngine engine = new ChessEngine();
@@ -97,6 +124,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 7: История может отменить ход.
+     * После executeMove доска изменилась, после undo — вернулась к исходной.
+     */
     @Test
     void historyCanUndoMove() {
         GameController controller = new GameController();
@@ -122,6 +153,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 8: История может повторить отменённый ход.
+     * После executeMove, undo и redo фигура снова на e4.
+     */
     @Test
     void historyCanRedoMove() {
         GameController controller = new GameController();
@@ -140,6 +175,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 9: Нельзя отменить ход, если история пуста.
+     * undo на пустой истории возвращает false.
+     */
     @Test
     void historyCannotUndoWhenEmpty() {
         GameHistory history = new GameHistory();
@@ -147,6 +186,10 @@ class ChessBotHistoryTest {
         assertFalse(history.undo());
     }
 
+    /**
+     * Тест 10: Нельзя повторить ход, если история пуста.
+     * redo на пустой истории возвращает false.
+     */
     @Test
     void historyCannotRedoWhenAtEnd() {
         GameHistory history = new GameHistory();
@@ -154,6 +197,11 @@ class ChessBotHistoryTest {
         assertFalse(history.redo());
     }
 
+    /**
+     * Тест 11: Новая команда после undo удаляет ветку redo.
+     * После executeMove, undo и нового executeMove redo возвращает false,
+     * currentIndex == 1.
+     */
     @Test
     void newCommandRemovesRedoBranch() {
         GameController controller = new GameController();
@@ -175,6 +223,10 @@ class ChessBotHistoryTest {
         assertEquals(1, history.currentIndex());
     }
 
+    /**
+     * Тест 12: История хранит SAN-нотацию.
+     * После хода e2e4 getSanMoves() возвращает ["e4"].
+     */
     @Test
     void historyStoresSanNotation() {
         GameController controller = new GameController();
@@ -193,6 +245,10 @@ class ChessBotHistoryTest {
 
     // Дополнительные тесты
 
+    /**
+     * Тест 13: Чёрный бот отвергает ход, когда ход белых.
+     * Симметричен тесту 5.
+     */
     @Test
     void blackBotRejectsMoveOnWhiteTurn() {
         ChessEngine engine = new ChessEngine();
@@ -204,6 +260,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 14: Бот отвергает отрицательную глубину.
+     * Граничный случай для валидации глубины.
+     */
     @Test
     void botRejectsNegativeDepth() {
         ChessEngine engine = new ChessEngine();
@@ -215,6 +275,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 15: История может отменить два хода.
+     * После двух ходов и двух undo доска возвращается к начальной.
+     */
     @Test
     void historyCanUndoTwoMoves() {
         GameController controller = new GameController();
@@ -241,6 +305,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 16: История может повторить два хода.
+     * После двух ходов, двух undo и двух redo фигуры снова на e4 и e5.
+     */
     @Test
     void historyCanRedoTwoMoves() {
         GameController controller = new GameController();
@@ -273,6 +341,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 17: Undo восстанавливает очередь хода белых.
+     * После хода белых (ход чёрных) и undo снова ход белых.
+     */
     @Test
     void undoRestoresWhiteTurn() {
         GameController controller = new GameController();
@@ -296,6 +368,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 18: Redo восстанавливает очередь хода чёрных.
+     * После хода белых, undo и redo снова ход чёрных.
+     */
     @Test
     void redoRestoresBlackTurn() {
         GameController controller = new GameController();
@@ -315,6 +391,10 @@ class ChessBotHistoryTest {
         );
     }
 
+    /**
+     * Тест 19: История хранит несколько SAN-ходов.
+     * После двух ходов getSanMoves() возвращает ["e4", "e5"].
+     */
     @Test
     void historyStoresSeveralSanMoves() {
         GameController controller = new GameController();
@@ -336,8 +416,11 @@ class ChessBotHistoryTest {
         );
     }
 
-
-
+    /**
+     * Тест 20: Неудачная команда после undo сохраняет redo-историю.
+     * После undo и неудачного executeMove (нелегальный ход) redo всё ещё работает,
+     * currentIndex == 2.
+     */
     @Test
     void failedCommandAfterUndoShouldPreserveRedoHistory() {
         GameController controller = new GameController();
@@ -374,6 +457,10 @@ class ChessBotHistoryTest {
         assertEquals(2, history.currentIndex());
     }
 
+    /**
+     * Тест 21: Два бота с одинаковым seed делают одинаковый ход.
+     * Проверяет воспроизводимость (требование задания).
+     */
     @Test
     void botWithSameSeedProducesSameMove() {
         ChessEngine engine1 = new ChessEngine();
@@ -388,6 +475,10 @@ class ChessBotHistoryTest {
         assertEquals(move1, move2);
     }
 
+    /**
+     * Тест 22: Два бота с разными seed делают легальные ходы.
+     * Ходы могут совпасть, но оба должны быть легальны.
+     */
     @Test
     void botWithDifferentSeedsCanProduceDifferentMoves() {
         ChessEngine engine = new ChessEngine();
@@ -408,6 +499,10 @@ class ChessBotHistoryTest {
         assertTrue(engine.getLegalMoves().contains(move2));
     }
 
+    /**
+     * Тест 23: Параллельный бот с одинаковым seed делает одинаковый ход.
+     * Проверяет воспроизводимость для chooseMoveParallel.
+     */
     @Test
     void parallelBotWithSameSeedProducesSameMove() {
         ChessEngine engine1 = new ChessEngine();

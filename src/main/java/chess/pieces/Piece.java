@@ -10,6 +10,7 @@ import java.util.List;
 /**
  * Базовый закрытый класс шахматной фигуры.
  */
+
 public abstract sealed class Piece
         permits Pawn, Rook, Knight, Bishop, Queen, King {
 

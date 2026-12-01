@@ -12,15 +12,15 @@ public record GameEvent(
         Move move
 ) {
     public enum Type {
-        MOVE,
-        CAPTURE,
-        CHECK,
-        CHECKMATE,
-        STALEMATE,
-        DRAW,
-        CASTLING,
-        EN_PASSANT,
-        PROMOTION
+        MOVE, // Обычный ход
+        CAPTURE, // Взятие фигуры
+        CHECK, // Шах
+        CHECKMATE, // Мат
+        STALEMATE, // Пат
+        DRAW, // Ничья
+        CASTLING, // Рокировка
+        EN_PASSANT, // Взятие на проходе
+        PROMOTION // Превращение пешки
     }
 
     public GameEvent {

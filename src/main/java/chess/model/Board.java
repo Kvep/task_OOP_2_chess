@@ -6,15 +6,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Шахматная доска 8x8.
+ * Шахматная доска 8×8.
+ *
+ * <p>Хранит фигуры в двумерном массиве {@code squares[row][column]},
+ * где {@code row} и {@code column} находятся в диапазоне 0..7.
+ * Класс отвечает только за хранение и доступ к фигурам; проверка
+ * допустимости ходов выполняется в {@code ChessEngine}.</p>
+ *
+ * <p>Доска может быть создана пустой или заполнена начальной
+ * расстановкой с помощью {@link #initialize()}.</p>
+ *
+ * @see Piece
+ * @see Position
+ * @see #initialize()
+ * @see #copy()
  */
+
 public class Board {
 
     private final Piece[][] squares;
 
+    // Создаёт пустую доску, массив, заполненный null. Используется в GameState() и в тестах, когда нужно создать доску с нуля
+
     public Board() {
         squares = new Piece[8][8];
     }
+
+    // Создаёт доску из готового массива, спользуется внутри copy()
 
     private Board(Piece[][] squares) {
         this.squares = squares;
@@ -34,16 +52,12 @@ public class Board {
         squares[position.row()][position.column()] = piece;
     }
 
-    public boolean isInside(int row, int column) {
-        return Position.isInside(row, column);
-    }
-
     public boolean isEmpty(Position position) {
         return getPiece(position) == null;
     }
 
     /**
-     * Очищает доску.
+     * Очищает доску (во избежание наложения)
      */
     public void clear() {
         for (int row = 0; row < 8; row++) {
@@ -84,23 +98,6 @@ public class Board {
 
         squares[0][4] = new King(Color.BLACK);
         squares[7][4] = new King(Color.WHITE);
-    }
-
-    /**
-     * Перемещает фигуру без проверки шахматных правил.
-     * Проверку допустимости выполняет ChessEngine.
-     */
-    public void movePiece(Move move) {
-        Piece piece = getPiece(move.from());
-
-        if (piece == null) {
-            throw new IllegalArgumentException(
-                    "No piece at source position: " + move.from()
-            );
-        }
-
-        setPiece(move.to(), piece);
-        setPiece(move.from(), null);
     }
 
     /**

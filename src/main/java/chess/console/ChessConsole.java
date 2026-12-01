@@ -30,10 +30,19 @@ public class ChessConsole {
     private final ChessBot bot;
     private final Color botColor;
 
+    /**
+     * Создаёт консоль без бота (играют два человека).
+     */
     public ChessConsole() {
         this(new Scanner(System.in), null);
     }
 
+    /**
+     * Создаёт консоль с возможностью игры против бота.
+     *
+     * @param scanner  сканер для чтения ввода
+     * @param botColor цвет бота или null, если бот не нужен
+     */
     public ChessConsole(Scanner scanner, Color botColor) {
         if (scanner == null) {
             throw new IllegalArgumentException("Scanner cannot be null");
@@ -47,9 +56,12 @@ public class ChessConsole {
         this.sanRecord = new SanGameRecord();
 
         this.botColor = botColor;
-        this.bot = botColor == null ? null : new ChessBot(botColor);
+        this.bot = botColor == null ? null : new ChessBot(botColor, 42L);
     }
 
+    /**
+     * Запускает основной цикл игры.
+     */
     public void run() {
         System.out.println("Chess game");
         printHelp();
@@ -285,17 +297,17 @@ public class ChessConsole {
 
     private void printHelp() {
         System.out.println("""
-                Commands:
-                  e2e4          coordinate move
-                  Nf3           SAN move
-                  undo          undo last move
-                  redo          redo move
-                  moves         show SAN history
-                  save file     save current position to JSON
-                  load file     load position from JSON
-                  save-san file save SAN move history
-                  help          show commands
-                  quit          exit
-                """);
+            Commands:
+            e2e4 coordinate move
+            Nf3 SAN move
+            undo undo last move
+            redo redo move
+            moves show SAN history
+            save file save current position to JSON
+            load file load position from JSON
+            save-san file save SAN move history
+            help show commands
+            quit exit
+            """);
     }
 }

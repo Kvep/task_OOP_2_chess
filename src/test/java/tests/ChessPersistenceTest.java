@@ -32,6 +32,11 @@ class ChessPersistenceTest {
                 .orElseThrow();
     }
 
+    /**
+     * Тест 1: JSON может быть создан из GameState.
+     * Проверяет, что toJson возвращает строку, содержащую
+     * текущего игрока ("WHITE") и ключ "board".
+     */
     @Test
     void jsonCanBeCreatedFromGameState() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -42,6 +47,11 @@ class ChessPersistenceTest {
         assertTrue(json.contains("board"));
     }
 
+    /**
+     * Тест 2: JSON может восстановить начальную позицию.
+     * Проверяет, что после toJson → fromJson доска и текущий игрок
+     * совпадают с исходными.
+     */
     @Test
     void jsonCanRestoreInitialPosition() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -62,6 +72,11 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 3: JSON сохраняет счётчики ходов.
+     * Проверяет, что halfMoveClock и fullMoveNumber
+     * восстанавливаются после сериализации/десериализации.
+     */
     @Test
     void jsonPreservesMoveCounters() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -78,6 +93,12 @@ class ChessPersistenceTest {
         assertEquals(12, restored.getFullMoveNumber());
     }
 
+    /**
+     * Тест 4: JSON сохраняет права на рокировку.
+     * Проверяет, что после запрета короткой рокировки белых
+     * восстановленное состояние тоже не может рокироваться
+     * в короткую сторону, но может — в длинную.
+     */
     @Test
     void jsonPreservesCastlingRights() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -93,6 +114,11 @@ class ChessPersistenceTest {
         assertTrue(restored.canCastle(Color.WHITE, false));
     }
 
+    /**
+     * Тест 5: JSON сохраняет passantTarget.
+     * Проверяет, что цель взятия на проходе (e3)
+     * восстанавливается после сериализации.
+     */
     @Test
     void jsonPreservesEnPassantTarget() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -112,6 +138,11 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 6: Игра может быть сохранена в файл и загружена.
+     * После хода e2e4 игра сохраняется в JSON-файл,
+     * затем загружается, и доска/игрок совпадают.
+     */
     @Test
     void gameCanBeSavedToFileAndLoaded() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -134,6 +165,9 @@ class ChessPersistenceTest {
         assertEquals(Color.BLACK, restored.getCurrentPlayer());
     }
 
+    /**
+     * Тест 7: Загрузка несуществующего файла бросает IOException.
+     */
     @Test
     void missingSaveFileThrowsIOException() {
         GameSerializer serializer = new GameSerializer();
@@ -144,6 +178,10 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 8: SAN форматирует ход пешки.
+     * Ход e2e4 должен быть отформатирован как "e4".
+     */
     @Test
     void sanFormatsPawnMove() {
         ChessEngine engine = new ChessEngine();
@@ -153,6 +191,10 @@ class ChessPersistenceTest {
         assertEquals("e4", SanNotation.format(engine, move));
     }
 
+    /**
+     * Тест 9: SAN может быть распарсен обратно в ход.
+     * Строка "e4" парсится в ход с from=e2, to=e4.
+     */
     @Test
     void sanCanBeParsedBackToMove() {
         ChessEngine engine = new ChessEngine();
@@ -170,6 +212,11 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 10: SAN отвергает нелегальный ход.
+     * Строка "e5" (невозможный ход из начальной позиции)
+     * должна бросить IllegalArgumentException.
+     */
     @Test
     void sanRejectsIllegalMove() {
         ChessEngine engine = new ChessEngine();
@@ -180,6 +227,11 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 11: SAN-запись игры может быть сохранена и загружена.
+     * Список ходов ["e4", "e5", "Nf3"] сохраняется в файл
+     * и загружается без потерь.
+     */
     @Test
     void sanGameRecordCanBeSavedAndLoaded() throws IOException {
         SanGameRecord record = new SanGameRecord();
@@ -193,6 +245,11 @@ class ChessPersistenceTest {
         assertEquals(moves, record.load(file));
     }
 
+    /**
+     * Тест 12: SAN-игра может быть воспроизведена.
+     * После replay(["e4", "e5", "Nf3"]) ход чёрных,
+     * а на f3 стоит фигура.
+     */
     @Test
     void sanGameCanBeReplayed() {
         SanGameRecord record = new SanGameRecord();
@@ -212,6 +269,11 @@ class ChessPersistenceTest {
 
     // Дополнительные тесты
 
+    /**
+     * Тест 13: JSON сохраняет результат игры.
+     * После установки gameOver=true и result="1-0"
+     * восстановленное состояние тоже имеет gameOver и результат.
+     */
     @Test
     void jsonPreservesGameResult() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -228,6 +290,11 @@ class ChessPersistenceTest {
         assertEquals("1-0", restored.getResult());
     }
 
+    /**
+     * Тест 14: JSON сохраняет positionOccurrences.
+     * После двух регистраций "test-position" восстановленное
+     * состояние имеет ту же частоту повторений.
+     */
     @Test
     void jsonPreservesPositionOccurrences() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -246,6 +313,10 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 15: Некорректный JSON бросает IOException.
+     * Строка "{ invalid json" не может быть распарсена.
+     */
     @Test
     void invalidJsonThrowsIOException() {
         GameSerializer serializer = new GameSerializer();
@@ -256,6 +327,10 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 16: Файл существует после сохранения.
+     * После save(new GameState(), file) файл создан на диске.
+     */
     @Test
     void savedFileExistsAfterSaving() throws IOException {
         GameSerializer serializer = new GameSerializer();
@@ -267,6 +342,10 @@ class ChessPersistenceTest {
         assertTrue(java.nio.file.Files.exists(file));
     }
 
+    /**
+     * Тест 17: SAN форматирует ход коня.
+     * Ход g1f3 должен быть отформатирован как "Nf3".
+     */
     @Test
     void sanFormatsKnightMove() {
         ChessEngine engine = new ChessEngine();
@@ -276,6 +355,10 @@ class ChessPersistenceTest {
         assertEquals("Nf3", SanNotation.format(engine, move));
     }
 
+    /**
+     * Тест 18: SAN форматирует взятие пешкой.
+     * После e2e4, d7d5 ход e4d5 форматируется как "exd5".
+     */
     @Test
     void sanFormatsPawnCapture() {
         ChessEngine engine = new ChessEngine();
@@ -288,6 +371,10 @@ class ChessPersistenceTest {
         assertEquals("exd5", SanNotation.format(engine, capture));
     }
 
+    /**
+     * Тест 19: SAN-взятие может быть распарсено обратно в ход.
+     * Строка "exd5" парсится в ход с from=e4, to=d5.
+     */
     @Test
     void sanCaptureCanBeParsedBackToMove() {
         ChessEngine engine = new ChessEngine();
@@ -308,6 +395,11 @@ class ChessPersistenceTest {
         );
     }
 
+    /**
+     * Тест 20: Загруженная игра может быть продолжена.
+     * После сохранения, загрузки и хода чёрных (e7e5)
+     * на e5 стоит фигура, а ход снова у белых.
+     */
     @Test
     void loadedGameCanContinue() throws IOException {
         GameSerializer serializer = new GameSerializer();

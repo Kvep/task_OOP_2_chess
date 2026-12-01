@@ -14,10 +14,6 @@ public record Position(int row, int column) {
         }
     }
 
-    public boolean isInside() {
-        return isInside(row, column);
-    }
-
     public static boolean isInside(int row, int column) {
         return row >= 0 && row < 8
                 && column >= 0 && column < 8;

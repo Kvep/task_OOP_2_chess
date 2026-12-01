@@ -42,6 +42,8 @@ public record Move(
         this(from, to, null);
     }
 
+    // Превращение в ферзя: e7e8q
+
     public String toCoordinateNotation() {
         return from.toAlgebraic() + to.toAlgebraic()
                 + (promotion == null

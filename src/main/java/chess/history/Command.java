@@ -5,9 +5,8 @@ package chess.history;
  */
 public interface Command {
 
-    void execute();
+    void execute(); // выполнить команду
 
-    void undo();
-
-    void redo();
+    void undo(); // отменить выполненную команду
+    void redo(); // повторно выполнить отменённую команду
 }
