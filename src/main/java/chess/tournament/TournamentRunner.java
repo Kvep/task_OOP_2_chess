@@ -1,20 +1,19 @@
+
 package chess.tournament;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.Callable;
 
 /**
- * Организует круговой турнир между шахматными ботами.
+ * Организует круговой шахматный турнир.
  *
  * Каждый участник играет с каждым другим участником
- * по две партии с обменом цветами.
+ * две партии с обменом цветами.
  */
 public class TournamentRunner {
 
     private final List<BotFactory> participants;
+
     private final int searchDepth;
     private final int maxPlies;
     private final long seed;
@@ -31,9 +30,7 @@ public class TournamentRunner {
             );
         }
 
-        if (participants.stream().anyMatch(
-                participant -> participant == null
-        )) {
+        if (participants.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException(
                     "Participant cannot be null"
             );
@@ -63,50 +60,177 @@ public class TournamentRunner {
     }
 
     /**
-     * Проводит все партии турнира.
-     *
-     * @return итоговые результаты турнира
+     * Последовательный запуск турнира.
      */
     public TournamentResult run() {
+
+        List<GameResult> games = createGames();
+
+        return buildResult(games);
+    }
+
+    /**
+     * Параллельный запуск настоящего турнира.
+     *
+     * @param threadCount количество потоков
+     */
+    public TournamentResult runParallel(int threadCount)
+            throws InterruptedException {
+
+        if (threadCount < 1) {
+            throw new IllegalArgumentException(
+                    "Thread count must be positive"
+            );
+        }
+
+        List<Callable<GameResult>> tasks =
+                createTasks();
+
+        ParallelTournamentRunner parallelRunner =
+                new ParallelTournamentRunner(threadCount);
+
+        try {
+            List<GameResult> games =
+                    parallelRunner.runGames(tasks);
+
+            return buildResult(games);
+
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw exception;
+
+        } catch (Exception exception) {
+            throw new IllegalStateException(
+                    "Parallel tournament failed",
+                    exception
+            );
+        }
+    }
+
+    /**
+     * Создаёт список независимых задач турнира.
+     */
+    private List<Callable<GameResult>> createTasks() {
+
+        List<Callable<GameResult>> tasks =
+                new ArrayList<>();
+
+        long gameNumber = 0;
+
+        for (int i = 0; i < participants.size(); i++) {
+
+            for (int j = i + 1; j < participants.size(); j++) {
+
+                BotFactory first = participants.get(i);
+                BotFactory second = participants.get(j);
+
+                long firstSeed =
+                        deriveGameSeed(seed, gameNumber++);
+
+                tasks.add(() -> new GameRunner(
+                        first,
+                        second,
+                        searchDepth,
+                        maxPlies,
+                        firstSeed
+                ).run());
+
+                long secondSeed =
+                        deriveGameSeed(seed, gameNumber++);
+
+                tasks.add(() -> new GameRunner(
+                        second,
+                        first,
+                        searchDepth,
+                        maxPlies,
+                        secondSeed
+                ).run());
+            }
+        }
+
+        return tasks;
+    }
+
+    /**
+     * Последовательно выполняет те же задачи.
+     */
+    private List<GameResult> createGames() {
+
         List<GameResult> games = new ArrayList<>();
+
+        for (Callable<GameResult> task : createTasks()) {
+
+            try {
+                games.add(task.call());
+
+            } catch (Exception exception) {
+                throw new IllegalStateException(
+                        "Tournament game failed",
+                        exception
+                );
+            }
+        }
+
+        return List.copyOf(games);
+    }
+
+    /**
+     * Формирует турнирную таблицу по результатам партий.
+     */
+    private TournamentResult buildResult(
+            List<GameResult> games
+    ) {
 
         Map<String, MutableStanding> table =
                 new LinkedHashMap<>();
 
         for (BotFactory participant : participants) {
+
             table.put(
                     participant.getName(),
                     new MutableStanding(participant.getName())
             );
         }
 
-        long gameNumber = 0;
+        for (GameResult game : games) {
 
-        for (int i = 0; i < participants.size(); i++) {
-            for (int j = i + 1; j < participants.size(); j++) {
+            MutableStanding white =
+                    table.get(game.whiteBot());
 
-                BotFactory first = participants.get(i);
-                BotFactory second = participants.get(j);
+            MutableStanding black =
+                    table.get(game.blackBot());
 
-                // Первая партия: первый бот играет белыми.
-                GameResult firstGame = play(
-                        first,
-                        second,
-                        gameNumber++
+            if (white == null || black == null) {
+                throw new IllegalStateException(
+                        "Unknown tournament participant"
                 );
+            }
 
-                games.add(firstGame);
-                updateStandings(table, firstGame);
+            switch (game.result()) {
 
-                // Вторая партия: боты меняются цветами.
-                GameResult secondGame = play(
-                        second,
-                        first,
-                        gameNumber++
+                case "1-0" -> {
+                    white.wins++;
+                    white.points += 1.0;
+                    black.losses++;
+                }
+
+                case "0-1" -> {
+                    black.wins++;
+                    black.points += 1.0;
+                    white.losses++;
+                }
+
+                case "1/2-1/2" -> {
+                    white.draws++;
+                    black.draws++;
+
+                    white.points += 0.5;
+                    black.points += 0.5;
+                }
+
+                default -> throw new IllegalStateException(
+                        "Unknown result: " + game.result()
                 );
-
-                games.add(secondGame);
-                updateStandings(table, secondGame);
             }
         }
 
@@ -133,62 +257,14 @@ public class TournamentRunner {
         );
     }
 
-    private GameResult play(
-            BotFactory white,
-            BotFactory black,
-            long gameNumber
-    ) {
-        long gameSeed = deriveGameSeed(seed, gameNumber);
-
-        GameRunner runner = new GameRunner(
-                white,
-                black,
-                searchDepth,
-                maxPlies,
-                gameSeed
-        );
-
-        return runner.run();
-    }
-
-    private void updateStandings(
-            Map<String, MutableStanding> table,
-            GameResult game
-    ) {
-        MutableStanding white = table.get(game.whiteBot());
-        MutableStanding black = table.get(game.blackBot());
-
-        switch (game.result()) {
-            case "1-0" -> {
-                white.wins++;
-                white.points += 1.0;
-                black.losses++;
-            }
-
-            case "0-1" -> {
-                black.wins++;
-                black.points += 1.0;
-                white.losses++;
-            }
-
-            case "1/2-1/2" -> {
-                white.draws++;
-                black.draws++;
-
-                white.points += 0.5;
-                black.points += 0.5;
-            }
-
-            default -> throw new IllegalStateException(
-                    "Unknown game result: " + game.result()
-            );
-        }
-    }
-
+    /**
+     * Создаёт воспроизводимое зерно отдельной партии.
+     */
     private static long deriveGameSeed(
             long seed,
             long gameNumber
     ) {
+
         long value = seed
                 + gameNumber * 0x9E3779B97F4A7C15L;
 
@@ -216,6 +292,7 @@ public class TournamentRunner {
         }
 
         private TournamentStanding toRecord() {
+
             return new TournamentStanding(
                     name,
                     wins,

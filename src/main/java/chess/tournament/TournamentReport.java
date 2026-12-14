@@ -3,11 +3,15 @@ package chess.tournament;
 
 import java.util.List;
 
+/**
+ * Формирует статистический отчёт по результатам турнира.
+ */
 public class TournamentReport {
 
     private final List<GameResult> games;
 
     public TournamentReport(List<GameResult> games) {
+
         if (games == null) {
             throw new IllegalArgumentException(
                     "Games cannot be null"
@@ -25,33 +29,30 @@ public class TournamentReport {
         return games.size();
     }
 
+    /**
+     * Количество побед белых.
+     */
     public long getWhiteWins() {
         return games.stream()
-                .filter(game ->
-                        "WHITE_WIN".equals(
-                                String.valueOf(game.result())
-                        )
-                )
+                .filter(GameResult::isWhiteWinner)
                 .count();
     }
 
+    /**
+     * Количество побед чёрных.
+     */
     public long getBlackWins() {
         return games.stream()
-                .filter(game ->
-                        "BLACK_WIN".equals(
-                                String.valueOf(game.result())
-                        )
-                )
+                .filter(GameResult::isBlackWinner)
                 .count();
     }
 
+    /**
+     * Количество ничьих.
+     */
     public long getDraws() {
         return games.stream()
-                .filter(game ->
-                        "DRAW".equals(
-                                String.valueOf(game.result())
-                        )
-                )
+                .filter(GameResult::isDraw)
                 .count();
     }
 
@@ -73,17 +74,25 @@ public class TournamentReport {
                 : (double) getDraws() / getTotalGames();
     }
 
+    /**
+     * Возвращает текстовый отчёт.
+     */
     public String toText() {
+
         return """
-                Tournament report
-                -----------------
+                ========== TOURNAMENT REPORT ==========
+
                 Total games: %d
+
                 White wins: %d
                 Black wins: %d
                 Draws: %d
+
                 White win rate: %.2f%%
                 Black win rate: %.2f%%
                 Draw rate: %.2f%%
+
+                ======================================
                 """.formatted(
                 getTotalGames(),
                 getWhiteWins(),
