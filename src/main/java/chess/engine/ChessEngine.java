@@ -1036,11 +1036,21 @@ public class ChessEngine {
      *
      * @return true, если партия считается ничейной
      */
+
+    /**
+     * Проверяет, достаточно ли материала для продолжения партии.
+     *
+     * Учитываются следующие случаи:
+     * - на доске остались только два короля;
+     * - остался один слон или один конь помимо королей;
+     * - все оставшиеся фигуры являются слонами,
+     *   расположенными на клетках одного цвета.
+     *
+     * @return true, если на доске недостаточно материала
+     *         для возможного мата
+     */
     public boolean isInsufficientMaterial() {
         List<Piece> nonKings = new ArrayList<>();
-
-        int whiteKnights = 0;
-        int blackKnights = 0;
 
         for (Position position :
                 state.getBoard().getOccupiedPositions()) {
@@ -1053,14 +1063,6 @@ public class ChessEngine {
             }
 
             nonKings.add(piece);
-
-            if (piece.getType() == PieceType.KNIGHT) {
-                if (piece.getColor() == Color.WHITE) {
-                    whiteKnights++;
-                } else {
-                    blackKnights++;
-                }
-            }
         }
 
         // На доске остались только два короля.
@@ -1074,20 +1076,6 @@ public class ChessEngine {
 
             return type == PieceType.BISHOP
                     || type == PieceType.KNIGHT;
-        }
-
-        // Два коня одной стороны против одинокого короля.
-        // В этой реализации такая позиция также считается ничьей.
-        if (nonKings.size() == 2) {
-            boolean twoWhiteKnights =
-                    whiteKnights == 2 && blackKnights == 0;
-
-            boolean twoBlackKnights =
-                    blackKnights == 2 && whiteKnights == 0;
-
-            if (twoWhiteKnights || twoBlackKnights) {
-                return true;
-            }
         }
 
         // Проверяем, что все оставшиеся фигуры — слоны.
@@ -1126,6 +1114,7 @@ public class ChessEngine {
 
         return false;
     }
+
 
     /**
      * Возвращает ключ текущей позиции.
