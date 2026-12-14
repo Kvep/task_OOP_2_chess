@@ -13,7 +13,7 @@ import java.util.Random;
 /**
  * Шахматный бот с поиском minimax и alpha-beta pruning.
  *
- * Поддерживает воспроизводимость через {@link Random} с задаваемым зерном.
+ * Поддерживает воспроизводимость через {@link SeededRandom} с задаваемым зерном.
  * При равной оценке нескольких ходов выбирает случайный из них,
  * что позволяет получать разные партии при разных seed и одинаковые — при одном и том же.
  */
@@ -21,7 +21,7 @@ public class ChessBot {
 
     private final MoveEvaluator evaluator;
     private final Color botColor;
-    private final Random random;
+    private final SeededRandom random;
 
     /**
      * Создаёт бота со случайным зерном.
@@ -29,7 +29,7 @@ public class ChessBot {
      * @param botColor цвет, за который играет бот
      */
     public ChessBot(Color botColor) {
-        this(botColor, new MoveEvaluator(), new Random().nextLong());
+        this(botColor, new MoveEvaluator(), System.nanoTime());
     }
 
     /**
@@ -57,7 +57,7 @@ public class ChessBot {
         }
         this.botColor = botColor;
         this.evaluator = evaluator;
-        this.random = new Random(seed);
+        this.random = new SeededRandom(seed);
     }
 
     /**
@@ -171,17 +171,18 @@ public class ChessBot {
     /**
      * Выбирает случайный ход из списка лучших.
      *
-     * <p>Использует {@link Random} с заданным seed, поэтому при одинаковом
-     * seed выбор детерминирован. Это требование воспроизводимости:
-     * одинаковый seed → одинаковая партия.</p>
+     * Использует SeededRandom с заданным seed,
+     * поэтому одинаковое зерно обеспечивает
+     * воспроизводимый выбор при одинаковых условиях.
      *
      * @param moves список лучших ходов
-     * @return случайный ход или null, если список пуст
+     * @return выбранный ход или null, если список пуст
      */
     private Move pickRandom(List<Move> moves) {
         if (moves.isEmpty()) {
             return null;
         }
+
         return moves.get(random.nextInt(moves.size()));
     }
 
