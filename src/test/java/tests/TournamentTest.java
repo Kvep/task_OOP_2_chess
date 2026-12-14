@@ -58,7 +58,7 @@ class TournamentTest {
         assertEquals(2, a.wins() + a.draws() + a.losses());
         assertEquals(2, b.wins() + b.draws() + b.losses());
 
-        assertEquals(2, a.wins() + b.wins()
+        assertEquals(4, a.wins() + b.wins()
                 + a.draws() + b.draws()
                 + a.losses() + b.losses());
     }

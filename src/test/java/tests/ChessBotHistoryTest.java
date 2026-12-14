@@ -7,6 +7,9 @@ import chess.history.GameHistory;
 import chess.history.MoveCommand;
 import chess.model.*;
 
+import chess.tournament.ChessBotFactory;
+import chess.tournament.GameResult;
+import chess.tournament.GameRunner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -516,4 +519,54 @@ class ChessBotHistoryTest {
 
         assertEquals(move1, move2);
     }
+
+
+    /**
+     * Тест 24: Проверяет воспроизводимость полной партии.
+     *
+     * Два запуска с одинаковыми параметрами и seed
+     * должны приводить к одинаковой последовательности ходов,
+     * результату и конечной позиции.
+     */
+    @Test
+    void fullGameWithSameSeedIsReproducible() {
+
+        GameRunner firstRunner = new GameRunner(
+                new ChessBotFactory("WhiteBot", 1),
+                new ChessBotFactory("BlackBot", 1),
+                1,
+                300,
+                12345L
+        );
+
+        GameRunner secondRunner = new GameRunner(
+                new ChessBotFactory("WhiteBot", 1),
+                new ChessBotFactory("BlackBot", 1),
+                1,
+                300,
+                12345L
+        );
+
+        GameResult first = firstRunner.run();
+        GameResult second = secondRunner.run();
+
+        assertEquals(first.seed(), second.seed());
+
+        assertEquals(first.moves(), second.moves());
+
+        assertEquals(first.result(), second.result());
+
+        assertEquals(first.plies(), second.plies());
+
+        assertEquals(
+                first.finalState().getBoard().toString(),
+                second.finalState().getBoard().toString()
+        );
+
+        assertEquals(
+                first.finalState().getCurrentPlayer(),
+                second.finalState().getCurrentPlayer()
+        );
+    }
+
 }

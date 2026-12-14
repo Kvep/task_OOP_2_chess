@@ -983,4 +983,166 @@ class ChessEngineTest {
 
         assertEquals(2, engine.getState().getFullMoveNumber());
     }
+
+
+    /**
+     * Тест 45: Проверяет, что два коня против одинокого короля
+     * не объявляются автоматической ничьей.
+     */
+    @Test
+    void twoKnightsAgainstKingAreNotAutomaticallyDraw() {
+        GameState state = emptyState();
+
+        state.getBoard().setPiece(
+                Position.fromAlgebraic("b1"),
+                new Knight(Color.WHITE)
+        );
+
+        state.getBoard().setPiece(
+                Position.fromAlgebraic("c1"),
+                new Knight(Color.WHITE)
+        );
+
+        ChessEngine engine = new ChessEngine(state);
+
+        assertFalse(engine.isInsufficientMaterial());
+    }
+
+    /**
+     * Тест 46: Проверяет, что недопустимый ход не изменяет доску.
+     */
+    @Test
+    void illegalMoveDoesNotChangeBoard() {
+        ChessEngine engine = new ChessEngine();
+
+        String before = engine.getState()
+                .getBoard()
+                .toString();
+
+        Move illegalMove = new Move(
+                Position.fromAlgebraic("e2"),
+                Position.fromAlgebraic("e5")
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.makeMove(illegalMove)
+        );
+
+        assertEquals(
+                before,
+                engine.getState().getBoard().toString()
+        );
+    }
+
+    /**
+     * Тест 47: Проверяет, что недопустимый ход не переключает игрока.
+     */
+    @Test
+    void illegalMoveDoesNotChangeCurrentPlayer() {
+        ChessEngine engine = new ChessEngine();
+
+        Color before = engine.getState().getCurrentPlayer();
+
+        Move illegalMove = new Move(
+                Position.fromAlgebraic("e2"),
+                Position.fromAlgebraic("e5")
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.makeMove(illegalMove)
+        );
+
+        assertEquals(
+                before,
+                engine.getState().getCurrentPlayer()
+        );
+    }
+
+    /**
+     * Тест 48: Проверяет, что недопустимый ход не меняет счётчик полуходов.
+     */
+    @Test
+    void illegalMoveDoesNotChangeHalfMoveClock() {
+        ChessEngine engine = new ChessEngine();
+
+        int before = engine.getState().getHalfMoveClock();
+
+        Move illegalMove = new Move(
+                Position.fromAlgebraic("e2"),
+                Position.fromAlgebraic("e5")
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.makeMove(illegalMove)
+        );
+
+        assertEquals(
+                before,
+                engine.getState().getHalfMoveClock()
+        );
+    }
+
+    /**
+     * Тест 49: Проверяет, что недопустимый ход не меняет права на рокировку.
+     */
+    @Test
+    void illegalMoveDoesNotChangeCastlingRights() {
+        ChessEngine engine = new ChessEngine();
+
+        boolean whiteKingSide =
+                engine.getState().canCastle(Color.WHITE, true);
+
+        boolean whiteQueenSide =
+                engine.getState().canCastle(Color.WHITE, false);
+
+        Move illegalMove = new Move(
+                Position.fromAlgebraic("e2"),
+                Position.fromAlgebraic("e5")
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.makeMove(illegalMove)
+        );
+
+        assertEquals(
+                whiteKingSide,
+                engine.getState().canCastle(Color.WHITE, true)
+        );
+
+        assertEquals(
+                whiteQueenSide,
+                engine.getState().canCastle(Color.WHITE, false)
+        );
+    }
+
+    /**
+     * Тест 50: Проверяет, что недопустимый ход не меняет историю повторений позиций.
+     */
+    @Test
+    void illegalMoveDoesNotChangePositionOccurrences() {
+        ChessEngine engine = new ChessEngine();
+
+        java.util.Map<String, Integer> before =
+                engine.getState().getPositionOccurrences();
+
+        Move illegalMove = new Move(
+                Position.fromAlgebraic("e2"),
+                Position.fromAlgebraic("e5")
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> engine.makeMove(illegalMove)
+        );
+
+        assertEquals(
+                before,
+                engine.getState().getPositionOccurrences()
+        );
+    }
+
 }
