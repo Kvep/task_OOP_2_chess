@@ -1,28 +1,91 @@
+
 package chess.console;
 
 import chess.model.Color;
 
+import java.util.Scanner;
+
 /**
- * Точка входа в консольное приложение.
+ * Главная точка входа приложения.
  */
 public class Main {
 
     public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
         Color botColor = null;
 
-        if (args.length > 0) {
-            if ("--bot-white".equalsIgnoreCase(args[0])) {
-                botColor = Color.WHITE;
-            } else if ("--bot-black".equalsIgnoreCase(args[0])) {
-                botColor = Color.BLACK;
+        long seed = 42L;
+        int threadCount = 1;
+
+        boolean tournament = false;
+
+        for (int i = 0; i < args.length; i++) {
+
+            switch (args[i]) {
+
+                case "--bot-white" ->
+                        botColor = Color.WHITE;
+
+                case "--bot-black" ->
+                        botColor = Color.BLACK;
+
+                case "--tournament" ->
+                        tournament = true;
+
+                case "--seed" -> {
+
+                    if (i + 1 >= args.length) {
+                        throw new IllegalArgumentException(
+                                "Missing seed value"
+                        );
+                    }
+
+                    seed = Long.parseLong(args[++i]);
+                }
+
+                case "--threads" -> {
+
+                    if (i + 1 >= args.length) {
+                        throw new IllegalArgumentException(
+                                "Missing thread count"
+                        );
+                    }
+
+                    threadCount =
+                            Integer.parseInt(args[++i]);
+
+                    if (threadCount < 1) {
+                        throw new IllegalArgumentException(
+                                "Thread count must be positive"
+                        );
+                    }
+                }
+
+                default -> throw new IllegalArgumentException(
+                        "Unknown argument: " + args[i]
+                );
             }
         }
 
-        ChessConsole console = new ChessConsole(
-                new java.util.Scanner(System.in),
-                botColor
-        );
+        if (tournament) {
 
-        console.run();
+            TournamentConsole console =
+                    new TournamentConsole(scanner);
+
+            console.run(seed, threadCount);
+
+        } else {
+
+            ChessConsole console =
+                    new ChessConsole(
+                            scanner,
+                            botColor,
+                            seed
+                    );
+
+            console.run();
+        }
     }
 }

@@ -4,9 +4,8 @@ import chess.bot.ChessBot;
 import chess.engine.*;
 import chess.history.*;
 import chess.model.*;
-import chess.persistence.GameSerializer;
-import chess.persistence.SanGameRecord;
-import chess.persistence.SanNotation;
+import chess.persistence.GamePersistenceService;
+import chess.persistence.*;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -29,23 +28,41 @@ public class ChessConsole {
 
     private final ChessBot bot;
     private final Color botColor;
+    private long seed;
+    private GameState initialState;
+    private final GamePersistenceService persistence =
+            new GamePersistenceService();
+
 
     /**
-     * Создаёт консоль без бота (играют два человека).
+     * Создаёт консоль без бота.
      */
     public ChessConsole() {
-        this(new Scanner(System.in), null);
+        this(new Scanner(System.in), null, 42L);
     }
 
     /**
-     * Создаёт консоль с возможностью игры против бота.
-     *
-     * @param scanner  сканер для чтения ввода
-     * @param botColor цвет бота или null, если бот не нужен
+     * Совместимый конструктор.
      */
-    public ChessConsole(Scanner scanner, Color botColor) {
+    public ChessConsole(
+            Scanner scanner,
+            Color botColor
+    ) {
+        this(scanner, botColor, 42L);
+    }
+
+    /**
+     * Создаёт консоль с заданным seed.
+     */
+    public ChessConsole(
+            Scanner scanner,
+            Color botColor,
+            long seed
+    ) {
         if (scanner == null) {
-            throw new IllegalArgumentException("Scanner cannot be null");
+            throw new IllegalArgumentException(
+                    "Scanner cannot be null"
+            );
         }
 
         this.scanner = scanner;
@@ -56,8 +73,15 @@ public class ChessConsole {
         this.sanRecord = new SanGameRecord();
 
         this.botColor = botColor;
-        this.bot = botColor == null ? null : new ChessBot(botColor, 42L);
+        this.seed = seed;
+
+        this.bot = botColor == null
+                ? null
+                : new ChessBot(botColor, seed);
+
+        this.initialState = controller.getState().copy();
     }
+
 
     /**
      * Запускает основной цикл игры.
@@ -185,6 +209,32 @@ public class ChessConsole {
                 return true;
             }
 
+            case "load-full" -> {
+
+                if (parts.length < 2) {
+                    System.out.println(
+                            "Usage: load-full filename.json"
+                    );
+                    return true;
+                }
+
+                loadFull(parts[1]);
+                return true;
+            }
+
+            case "save-full" -> {
+
+                if (parts.length < 2) {
+                    System.out.println(
+                            "Usage: save-full filename.json"
+                    );
+                    return true;
+                }
+
+                saveFull(parts[1]);
+                return true;
+            }
+
             default -> {
                 return false;
             }
@@ -243,22 +293,32 @@ public class ChessConsole {
         throw new IllegalArgumentException("Illegal move: " + input);
     }
 
+
     private void makeBotMove() {
-        Move move = bot.chooseMove(controller.getEngine(), 3);
+
+        Move move = bot.chooseMove(
+                controller.getEngine(),
+                3
+        );
 
         if (move == null) {
             return;
         }
 
-        MoveCommand command = new MoveCommand(controller, move);
+        MoveCommand command =
+                new MoveCommand(controller, move);
+
         history.execute(command);
 
-        System.out.println("Bot: " + command.getSan());
+        System.out.println(
+                "Bot: " + command.getSan()
+        );
 
         for (GameEvent event : command.getEvents()) {
             System.out.println(event.message());
         }
     }
+
 
     private void save(String fileName) {
         try {
@@ -275,8 +335,11 @@ public class ChessConsole {
     private void load(String fileName) {
         try {
             GameState loaded = serializer.load(Path.of(fileName));
+
             controller.setState(loaded);
             history.clear();
+            initialState = loaded.copy();
+
             System.out.println("Game loaded.");
         } catch (IOException exception) {
             System.out.println("Load error: " + exception.getMessage());
@@ -295,6 +358,125 @@ public class ChessConsole {
         }
     }
 
+
+    private void loadFull(String fileName) {
+
+        try {
+
+            GameSaveData data =
+                    persistence.load(Path.of(fileName));
+
+            // Проверяем, что журнал действительно
+            // восстанавливает сохранённое состояние.
+            if (!persistence.verifyReplay(data)) {
+                throw new IOException(
+                        "Replay does not match saved state"
+                );
+            }
+
+            // Восстанавливаем начальное состояние.
+            GameSerializer stateSerializer =
+                    new GameSerializer();
+
+            initialState =
+                    stateSerializer.fromJson(
+                            data.getInitialStateJson()
+                    );
+
+            // Начинаем восстановление истории.
+            controller.setState(initialState.copy());
+
+            history.clear();
+
+            // Повторно выполняем все команды.
+            // Благодаря этому undo и redo продолжат работать.
+            for (SavedMove saved : data.getMoves()) {
+
+                Position from =
+                        Position.fromAlgebraic(saved.from());
+
+                Position to =
+                        Position.fromAlgebraic(saved.to());
+
+                chess.pieces.PieceType promotion =
+                        saved.promotion() == null
+                                ? null
+                                : chess.pieces.PieceType.valueOf(
+                                saved.promotion()
+                        );
+
+                Move move = new Move(
+                        from,
+                        to,
+                        promotion
+                );
+
+                history.execute(
+                        new MoveCommand(controller, move)
+                );
+            }
+
+            seed = data.getSeed();
+
+            System.out.println(
+                    "Full game restored successfully."
+            );
+
+            System.out.println(
+                    "Moves restored: " + history.size()
+            );
+
+            System.out.println(
+                    "Current result: "
+                            + controller.getState().getResult()
+            );
+
+        } catch (IOException
+                 | IllegalArgumentException
+                 | IllegalStateException exception) {
+
+            System.out.println(
+                    "Load error: " + exception.getMessage()
+            );
+        }
+    }
+
+
+    private void saveFull(String fileName) {
+
+        try {
+
+            persistence.save(
+                    initialState,
+                    controller.getState(),
+                    history.getMoves(),
+                    seed,
+                    botColor == null
+                            ? "Human"
+                            : botColor == Color.WHITE
+                            ? "Bot"
+                            : "Human",
+                    botColor == null
+                            ? "Human"
+                            : botColor == Color.BLACK
+                            ? "Bot"
+                            : "Human",
+                    Path.of(fileName)
+            );
+
+            System.out.println(
+                    "Full game saved successfully."
+            );
+
+        } catch (IOException exception) {
+
+            System.out.println(
+                    "Save error: " + exception.getMessage()
+            );
+        }
+    }
+
+
     private void printHelp() {
         System.out.println("""
             Commands:
@@ -308,6 +490,10 @@ public class ChessConsole {
             save-san file save SAN move history
             help show commands
             quit exit
+            save-full filename.json
+            save complete game with state and move history
+            load-full filename.json
+            restore complete game with move history
             """);
     }
 }
