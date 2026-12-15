@@ -6,9 +6,14 @@ import java.util.List;
 
 /**
  * Полное сохранение шахматной партии.
+ * Хранит все данные, необходимые для сохранения, загрузки
+ * и восстановления партии.
  */
 public class GameSaveData {
 
+    // если разработчик изменит способ хранения данных,
+    // сейчас программа принимает только сохранения первой версии
+    // удобно для изменения структуры JSON и различия версии файлов
     private int version = 1;
 
     private long seed;
@@ -17,12 +22,12 @@ public class GameSaveData {
     private String blackPlayer;
 
     private String initialStateJson;
-    private String currentStateJson;
+    private String currentStateJson; // текущее состояние партии на момент сохранения
 
-    private String result;
-    private String terminationReason;
+    private String result; // результат шахматной партии
+    private String terminationReason; // причина завершения партии (мат, ничья, пат)
 
-    private List<SavedMove> moves = new ArrayList<>();
+    private List<SavedMove> moves = new ArrayList<>(); // История ходов
 
     public GameSaveData() {
     }

@@ -11,7 +11,7 @@ public class SavedGame {
     private String result;
     private long seed;
     private String initialPosition;
-    private List<SavedMove> moves = new ArrayList<>();
+    private List<SavedMove> moves = new ArrayList<>(); // Список всех сохранённых ходов
 
     public SavedGame() {
     }

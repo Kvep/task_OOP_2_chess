@@ -6,7 +6,7 @@ public record SavedMove(
         String to,
         String promotion,
         String notation,
-        int moveNumber,
+        int moveNumber, // Номер хода в партии
         String player
 ) {
     public SavedMove {

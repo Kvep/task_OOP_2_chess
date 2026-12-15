@@ -4,7 +4,9 @@ import chess.bot.ChessBot;
 import chess.model.Color;
 
 /**
- * Создаёт экземпляры существующего шахматного бота.
+ * Создаёт экземпляры существующего шахматного бота,
+ * конкретная реализация интерфейса BotFactory
+ * Реализация отвечает за создание экземпляров шахматного бота ChessBot
  */
 public class ChessBotFactory implements BotFactory {
 

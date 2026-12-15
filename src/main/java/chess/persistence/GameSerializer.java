@@ -56,7 +56,7 @@ public class GameSerializer {
             );
         }
 
-        Snapshot snapshot = createSnapshot(state);
+        Snapshot snapshot = createSnapshot(state); // Создание снимка в удобном для JSON виде
 
         // Создаём родительские папки, если их ещё нет.
         Path parent = path.toAbsolutePath().getParent();
@@ -130,7 +130,7 @@ public class GameSerializer {
     }
 
     /**
-     * Создаёт снимок состояния партии для последующего сохранения.
+     * Создаёт снимок состояния партии для последующего сохранения в JSON.
      *
      * <p>Доска преобразуется в массив из восьми строк.
      * Каждая клетка представлена одним символом: точка обозначает
@@ -183,17 +183,19 @@ public class GameSerializer {
         snapshot.blackQueenSideCastle =
                 state.canCastle(Color.BLACK, false);
 
-        snapshot.gameOver = state.isGameOver();
-        snapshot.result = state.getResult();
+        snapshot.gameOver = state.isGameOver(); // завершена ли партия
+        snapshot.result = state.getResult(); // какой результат был зафиксирован
 
         // Создаём отдельную копию карты повторений позиций.
+        // информация о том, сколько раз встречалась каждая шахматная позиция
         snapshot.positionOccurrences =
                 new HashMap<>(state.getPositionOccurrences());
 
-        return snapshot;
+        return snapshot; // объект затем передаётся Jackson для записи в JSON
     }
 
     /**
+     * Обратное преобразование Snapshot в GameState
      * Восстанавливает состояние партии из снимка.
      *
      * <p>Сначала проверяется структура сохранённой доски.
@@ -257,6 +259,7 @@ public class GameSerializer {
                     Color.BLACK, false, snapshot.blackQueenSideCastle
             );
 
+            // Восстановление результата партии
             state.setGameOver(snapshot.gameOver);
 
             if (snapshot.result != null) {
@@ -264,6 +267,7 @@ public class GameSerializer {
             }
 
             // Восстанавливаем историю повторений шахматных позиций.
+            // Если в сохранении нет карты повторений, устанавливается пустая карта
             state.setPositionOccurrences(
                     snapshot.positionOccurrences == null
                             ? Map.of()

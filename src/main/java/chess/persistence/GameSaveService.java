@@ -8,15 +8,22 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+/**
+ * Сохранение и загрузка партии в формате JSON
+ * Берёт объект SavedGame, записывает его в файл, а при загрузке
+ * читает файл, восстанавливает объект SavedGame и проверяет, что в нём
+ * присутствуют необходимые данные.
+ */
 public class GameSaveService {
 
-    private final ObjectMapper mapper;
+    private final ObjectMapper mapper; // преобразование Java-объектов в JSON и обратно
 
     public GameSaveService() {
         this.mapper = new ObjectMapper()
                 .enable(SerializationFeature.INDENT_OUTPUT);
     }
 
+    // Метод сохраняет партию в файл.
     public void save(SavedGame game, Path path)
             throws IOException {
 
@@ -32,9 +39,10 @@ public class GameSaveService {
             Files.createDirectories(parent);
         }
 
-        mapper.writeValue(path.toFile(), game);
+        mapper.writeValue(path.toFile(), game); // Запись JSON в файл
     }
 
+    // Метод загружает партию из JSON-файла.
     public SavedGame load(Path path) throws IOException {
 
         if (path == null) {
@@ -59,6 +67,7 @@ public class GameSaveService {
         return game;
     }
 
+    // содержит ли загруженный объект обязательную информацию
     private void validate(SavedGame game) throws IOException {
 
         if (game == null) {

@@ -15,12 +15,15 @@ import java.util.List;
 
 /**
  * Сериализация и восстановление результатов турнира.
+ * Задача — преобразовывать результаты турнира в JSON
+ * и восстанавливать их обратно.
  */
 public class TournamentSerializer {
 
     private final ObjectMapper mapper =
             new ObjectMapper()
-                    .enable(SerializationFeature.INDENT_OUTPUT);
+                    .enable(SerializationFeature.INDENT_OUTPUT); // преобразование
+        // Java-объектов в JSON и обратно
 
     private final GameSerializer gameSerializer =
             new GameSerializer();
@@ -40,13 +43,15 @@ public class TournamentSerializer {
         }
 
         TournamentSaveData data =
-                new TournamentSaveData();
+                new TournamentSaveData(); // данные турнира
 
         data.seed = result.seed();
 
+        // Берём турнирную таблицу из TournamentResult и создаём её копию
         data.standings =
                 new ArrayList<>(result.standings());
 
+        // копирование значений из GameResult в TournamentGameData
         for (GameResult game : result.games()) {
 
             TournamentSaveData.TournamentGameData saved =

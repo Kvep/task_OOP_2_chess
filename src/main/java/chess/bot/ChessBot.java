@@ -8,7 +8,6 @@ import chess.model.Move;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Шахматный бот с поиском minimax и alpha-beta pruning.

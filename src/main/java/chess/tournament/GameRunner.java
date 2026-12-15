@@ -71,6 +71,8 @@ public class GameRunner {
 
         String terminationReason = "NORMAL";
 
+        // Игра ещё не завершена по шахматным правилам и количество
+        // совершённых полуходов меньше maxPlies.
         while (!state.isGameOver()
                 && moves.size() < maxPlies) {
 

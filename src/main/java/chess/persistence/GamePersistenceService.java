@@ -17,24 +17,31 @@ import java.util.List;
 
 /**
  * Единый сервис сохранения и восстановления шахматных партий.
+ * Он позволяет сохранить не только текущую позицию на доске, но и всю
+ * историю ходов, информацию об игроках, результат партии и случайное зерно (seed).
+ * Объединяет три основные операции: save, load, replay
  */
+
 public class GamePersistenceService {
 
+    // отвечает за преобразование шахматного состояния в JSON и обратно
     private final GameSerializer stateSerializer =
             new GameSerializer();
 
+    // используется для преобразования Java-объектов в JSON и обратно
     private final ObjectMapper mapper =
             new ObjectMapper()
                     .enable(SerializationFeature.INDENT_OUTPUT);
 
     /**
      * Сохраняет полную партию.
+     * Вся информация о партии преобразуется в JSON и сохраняется на диске.
      */
     public void save(
-            GameState initialState,
-            GameState currentState,
-            List<Move> moves,
-            long seed,
+            GameState initialState, // Начальное состояние шахматной партии
+            GameState currentState, // Текущее состояние доски
+            List<Move> moves, // Список всех сделанных ходов
+            long seed, // Зерно генератора случайных чисел
             String whitePlayer,
             String blackPlayer,
             Path path
@@ -49,12 +56,16 @@ public class GamePersistenceService {
             );
         }
 
+        // Создание объекта сохранения
         GameSaveData data = new GameSaveData();
 
+        // Его заполнение
         data.setSeed(seed);
         data.setWhitePlayer(whitePlayer);
         data.setBlackPlayer(blackPlayer);
 
+        // initialState нужен для повторного воспроизведения партии
+        // currentState для проверки правильности восстановления
         data.setInitialStateJson(
                 stateSerializer.toJson(initialState)
         );
@@ -63,21 +74,28 @@ public class GamePersistenceService {
                 stateSerializer.toJson(currentState)
         );
 
+        // В объект сохранения записывается результат партии
         data.setResult(currentState.getResult());
 
+        // содержит информацию: откуда сделан ход, куда сделан ход, превращение пешки,
+        // шахматную нотацию, номер хода, игрока, который сделал ход
         List<SavedMove> savedMoves = new ArrayList<>();
 
+        // Создание копии начального состояния
         GameState replayState = initialState.copy();
         ChessEngine engine = new ChessEngine(replayState);
 
         for (Move move : moves) {
 
+            // Получаем шахматную нотацию хода в формате SAN
             String notation =
                     SanNotation.format(engine, move);
 
+            // Получаем номер полного хода
             int moveNumber =
                     replayState.getFullMoveNumber();
 
+            // Белые или чёрные
             String player =
                     replayState.getCurrentPlayer().name();
 
@@ -85,7 +103,7 @@ public class GamePersistenceService {
                     new SavedMove(
                             move.from().toAlgebraic(),
                             move.to().toAlgebraic(),
-                            move.promotion() == null
+                            move.promotion() == null // превращение пешки
                                     ? null
                                     : move.promotion().name(),
                             notation,
@@ -94,17 +112,19 @@ public class GamePersistenceService {
                     )
             );
 
-            engine.makeMove(move);
+            engine.makeMove(move); // выполняем сам ход
         }
 
         data.setMoves(savedMoves);
 
+        // Получаем родительскую директорию файла
         Path parent = path.toAbsolutePath().getParent();
 
         if (parent != null) {
             Files.createDirectories(parent);
         }
 
+        // Записывает объект GameSaveData в JSON-файл
         mapper.writeValue(path.toFile(), data);
     }
 
@@ -119,11 +139,13 @@ public class GamePersistenceService {
             );
         }
 
+        // Jackson читает JSON-файл и преобразует его обратно в Java-объект GameSaveData
         GameSaveData data = mapper.readValue(
                 path.toFile(),
                 GameSaveData.class
         );
 
+        // Проверяем корректность загруженных данных
         validate(data);
 
         return data;
@@ -138,17 +160,21 @@ public class GamePersistenceService {
 
         validate(data);
 
+        // Восстановление начальной позиции из JSON
         GameState state = stateSerializer.fromJson(
                 data.getInitialStateJson()
         );
 
+        // Создаём игровой движок
         ChessEngine engine = new ChessEngine(state);
 
+        // Перебор сохранённых ходов
         for (SavedMove savedMove : data.getMoves()) {
 
             Position from;
             Position to;
 
+            // Преобразуем шахматную запись в объекты Position
             try {
                 from = Position.fromAlgebraic(
                         savedMove.from()
@@ -165,8 +191,9 @@ public class GamePersistenceService {
                 );
             }
 
-            PieceType promotion = null;
+            PieceType promotion = null; // По умолчанию превращения пешки нет
 
+            // Преобразуем строку в перечисление PieceType
             if (savedMove.promotion() != null) {
                 try {
                     promotion = PieceType.valueOf(
@@ -180,18 +207,26 @@ public class GamePersistenceService {
                 }
             }
 
+            // Создаём обычный шахматный ход на основе
+            // восстановленных координат и типа превращения
             Move move = new Move(
                     from,
                     to,
                     promotion
             );
 
+            // Программа получает список всех разрешённых ходов в текущей позиции.
+            // Затем проверяет, содержится ли восстановленный ход в этом списке.
+            // Если ход отсутствует, значит в сохранённой истории есть недопустимый ход.
+            //В таком случае восстановление прекращается.
             if (!engine.getLegalMoves().contains(move)) {
                 throw new IOException(
                         "Illegal move in saved history: " + move
                 );
             }
 
+            // Совпадает ли номер хода с текущим номером полного хода.
+            // Совпадает ли игрок из сохранения с игроком, который должен сейчас ходить.
             if (savedMove.moveNumber()
                     != state.getFullMoveNumber()
                     || !savedMove.player().equals(
@@ -202,6 +237,7 @@ public class GamePersistenceService {
                 );
             }
 
+            // выполняем ход
             engine.makeMove(move);
         }
 
@@ -217,10 +253,12 @@ public class GamePersistenceService {
 
         GameState replayed = replay(data);
 
+        // отдельно загружаем сохранённое текущее состояние
         GameState saved = stateSerializer.fromJson(
                 data.getCurrentStateJson()
         );
 
+        // Преобразуем оба состояния в JSON
         JsonNode replayJson = mapper.readTree(
                 stateSerializer.toJson(replayed)
         );
@@ -232,6 +270,7 @@ public class GamePersistenceService {
         return replayJson.equals(savedJson);
     }
 
+    // проверка сохранения
     private void validate(GameSaveData data)
             throws IOException {
 

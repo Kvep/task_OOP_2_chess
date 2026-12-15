@@ -9,21 +9,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DTO для хранения результатов турнира.
+ * Объект для переноса и для хранения результатов турнира.
+ * Задача — содержать информацию, которую нужно записать в JSON.
  */
 public class TournamentSaveData {
 
     public long seed;
 
     public List<TournamentGameData> games =
-            new ArrayList<>();
+            new ArrayList<>(); // сыгранные партии
 
     public List<TournamentStanding> standings =
-            new ArrayList<>();
+            new ArrayList<>(); // Итоговая турнирная таблица
 
     public TournamentSaveData() {
     }
 
+    // описывает одну партию внутри турнира
     public static class TournamentGameData {
 
         public String whiteBot;
@@ -33,7 +35,7 @@ public class TournamentSaveData {
 
         public long seed;
 
-        public int plies;
+        public int plies; // Количество полуходов
 
         public String terminationReason;
 

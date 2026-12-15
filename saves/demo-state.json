@@ -1,0 +1,14 @@
+{
+  "board" : [ "rnbqkbnr", "pppppppp", "........", "........", "........", "........", "PPPPPPPP", "RNBQKBNR" ],
+  "currentPlayer" : "WHITE",
+  "halfMoveClock" : 0,
+  "fullMoveNumber" : 1,
+  "passantTarget" : null,
+  "whiteKingSideCastle" : true,
+  "whiteQueenSideCastle" : true,
+  "blackKingSideCastle" : true,
+  "blackQueenSideCastle" : true,
+  "gameOver" : false,
+  "result" : "*",
+  "positionOccurrences" : { }
+}

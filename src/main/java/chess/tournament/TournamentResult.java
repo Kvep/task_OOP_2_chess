@@ -7,8 +7,9 @@ import java.util.List;
  */
 public record TournamentResult(
         long seed,
-        List<GameResult> games,
-        List<TournamentStanding> standings
+        List<GameResult> games, // список результатов всех партий турнира
+        List<TournamentStanding> standings // хранение турнирных позиций
+        // участников: места, количества очков
 ) {
 
     public TournamentResult {

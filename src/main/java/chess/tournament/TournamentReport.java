@@ -5,10 +5,13 @@ import java.util.List;
 
 /**
  * Формирует статистический отчёт по результатам турнира.
+ * Главная задача: анализировать результаты сыгранных партий и подсчитывать статистику.
+ * Определить: сколько раз победили белые, сколько раз победили чёрные,
+ * сколько было ничьих, какой процент побед у каждой стороны
  */
 public class TournamentReport {
 
-    private final List<GameResult> games;
+    private final List<GameResult> games; // список результатов всех партий турнира
 
     public TournamentReport(List<GameResult> games) {
 

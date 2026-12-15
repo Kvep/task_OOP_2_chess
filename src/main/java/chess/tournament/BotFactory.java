@@ -3,7 +3,9 @@ package chess.tournament;
 import chess.model.Color;
 
 /**
- * Фабрика создания экземпляров ботов.
+ * Фабрика создания экземпляров ботов. Отвечает за создание объекта
+ * Принимает цвет и seed.
+ * Возвращает BotStrategy.
  */
 public interface BotFactory {
 

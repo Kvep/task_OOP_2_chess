@@ -6,13 +6,15 @@ import java.util.concurrent.Callable;
 
 /**
  * Организует круговой шахматный турнир.
+ * Проведение кругового турнира, последовательное и параллельное
+ * выполнение партий, подсчёт очков и построение турнирной таблицы.
  *
  * Каждый участник играет с каждым другим участником
  * две партии с обменом цветами.
  */
 public class TournamentRunner {
 
-    private final List<BotFactory> participants;
+    private final List<BotFactory> participants; // список участников турнира
 
     private final int searchDepth;
     private final int maxPlies;
@@ -64,9 +66,9 @@ public class TournamentRunner {
      */
     public TournamentResult run() {
 
-        List<GameResult> games = createGames();
+        List<GameResult> games = createGames(); // проводит все партии
 
-        return buildResult(games);
+        return buildResult(games); // формирует итоговую таблицу
     }
 
     /**
@@ -83,6 +85,8 @@ public class TournamentRunner {
             );
         }
 
+        // задача, которая может выполняться в отдельном потоке
+        // и возвращает результат типа GameResult
         List<Callable<GameResult>> tasks =
                 createTasks();
 
@@ -113,7 +117,7 @@ public class TournamentRunner {
     private List<Callable<GameResult>> createTasks() {
 
         List<Callable<GameResult>> tasks =
-                new ArrayList<>();
+                new ArrayList<>(); // список задач
 
         long gameNumber = 0;
 
