@@ -1,0 +1,53 @@
+{
+  "version" : 1,
+  "seed" : 5,
+  "whitePlayer" : "Human",
+  "blackPlayer" : "Bot",
+  "initialStateJson" : "{\r\n  \"board\" : [ \"rnbqkbnr\", \"pppppppp\", \"........\", \"........\", \"........\", \"........\", \"PPPPPPPP\", \"RNBQKBNR\" ],\r\n  \"currentPlayer\" : \"WHITE\",\r\n  \"halfMoveClock\" : 0,\r\n  \"fullMoveNumber\" : 1,\r\n  \"passantTarget\" : null,\r\n  \"whiteKingSideCastle\" : true,\r\n  \"whiteQueenSideCastle\" : true,\r\n  \"blackKingSideCastle\" : true,\r\n  \"blackQueenSideCastle\" : true,\r\n  \"gameOver\" : false,\r\n  \"result\" : \"*\",\r\n  \"positionOccurrences\" : {\r\n    \"rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR|WHITE|truetruetruetrue|-\" : 1\r\n  }\r\n}",
+  "currentStateJson" : "{\r\n  \"board\" : [ \"rnb.k.nr\", \"pppp.ppp\", \".....q..\", \"....p...\", \"P.......\", \"P.......\", \"..PPPPPP\", \".NBQKBNR\" ],\r\n  \"currentPlayer\" : \"WHITE\",\r\n  \"halfMoveClock\" : 1,\r\n  \"fullMoveNumber\" : 4,\r\n  \"passantTarget\" : null,\r\n  \"whiteKingSideCastle\" : true,\r\n  \"whiteQueenSideCastle\" : false,\r\n  \"blackKingSideCastle\" : true,\r\n  \"blackQueenSideCastle\" : true,\r\n  \"gameOver\" : false,\r\n  \"result\" : \"*\",\r\n  \"positionOccurrences\" : {\r\n    \"rnbqkbnrpppp.ppp............p...P.......R........PPPPPPP.NBQKBNR|BLACK|truefalsetruetrue|-\" : 1,\r\n    \"rnbqk.nrpppp.ppp............p...P.......P.........PPPPPP.NBQKBNR|BLACK|truefalsetruetrue|-\" : 1,\r\n    \"rnbqkbnrpppp.ppp............p...P................PPPPPPPRNBQKBNR|WHITE|truetruetruetrue|-\" : 1,\r\n    \"rnb.k.nrpppp.ppp.....q......p...P.......P.........PPPPPP.NBQKBNR|WHITE|truefalsetruetrue|-\" : 1,\r\n    \"rnbqkbnrpppppppp................P................PPPPPPPRNBQKBNR|BLACK|truetruetruetrue|-\" : 1,\r\n    \"rnbqk.nrpppp.ppp............p...P.......b........PPPPPPP.NBQKBNR|WHITE|truefalsetruetrue|-\" : 1,\r\n    \"rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR|WHITE|truetruetruetrue|-\" : 1\r\n  }\r\n}",
+  "result" : "*",
+  "terminationReason" : null,
+  "moves" : [ {
+    "from" : "a2",
+    "to" : "a4",
+    "promotion" : null,
+    "notation" : "a4",
+    "moveNumber" : 1,
+    "player" : "WHITE"
+  }, {
+    "from" : "e7",
+    "to" : "e5",
+    "promotion" : null,
+    "notation" : "e5",
+    "moveNumber" : 1,
+    "player" : "BLACK"
+  }, {
+    "from" : "a1",
+    "to" : "a3",
+    "promotion" : null,
+    "notation" : "Ra3",
+    "moveNumber" : 2,
+    "player" : "WHITE"
+  }, {
+    "from" : "f8",
+    "to" : "a3",
+    "promotion" : null,
+    "notation" : "Bxa3",
+    "moveNumber" : 2,
+    "player" : "BLACK"
+  }, {
+    "from" : "b2",
+    "to" : "a3",
+    "promotion" : null,
+    "notation" : "bxa3",
+    "moveNumber" : 3,
+    "player" : "WHITE"
+  }, {
+    "from" : "d8",
+    "to" : "f6",
+    "promotion" : null,
+    "notation" : "Qf6",
+    "moveNumber" : 3,
+    "player" : "BLACK"
+  } ]
+}

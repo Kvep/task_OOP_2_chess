@@ -160,85 +160,88 @@ public class GamePersistenceService {
 
         validate(data);
 
-        // Восстановление начальной позиции из JSON
         GameState state = stateSerializer.fromJson(
                 data.getInitialStateJson()
         );
 
-        // Создаём игровой движок
         ChessEngine engine = new ChessEngine(state);
 
-        // Перебор сохранённых ходов
         for (SavedMove savedMove : data.getMoves()) {
 
-            Position from;
-            Position to;
-
-            // Преобразуем шахматную запись в объекты Position
             try {
-                from = Position.fromAlgebraic(
+                Position from = Position.fromAlgebraic(
                         savedMove.from()
                 );
 
-                to = Position.fromAlgebraic(
+                Position to = Position.fromAlgebraic(
                         savedMove.to()
                 );
 
-            } catch (RuntimeException exception) {
-                throw new IOException(
-                        "Invalid move coordinates",
-                        exception
-                );
-            }
+                PieceType promotion = null;
 
-            PieceType promotion = null; // По умолчанию превращения пешки нет
-
-            // Преобразуем строку в перечисление PieceType
-            if (savedMove.promotion() != null) {
-                try {
+                if (savedMove.promotion() != null) {
                     promotion = PieceType.valueOf(
                             savedMove.promotion()
                     );
-                } catch (IllegalArgumentException exception) {
+                }
+
+                Move move = new Move(
+                        from,
+                        to,
+                        promotion
+                );
+
+                // Проверяем очередность ходов.
+                if (savedMove.moveNumber()
+                        != state.getFullMoveNumber()) {
+
                     throw new IOException(
-                            "Invalid promotion type",
-                            exception
+                            "Incorrect move number"
                     );
                 }
-            }
 
-            // Создаём обычный шахматный ход на основе
-            // восстановленных координат и типа превращения
-            Move move = new Move(
-                    from,
-                    to,
-                    promotion
-            );
+                if (!savedMove.player().equals(
+                        state.getCurrentPlayer().name())) {
 
-            // Программа получает список всех разрешённых ходов в текущей позиции.
-            // Затем проверяет, содержится ли восстановленный ход в этом списке.
-            // Если ход отсутствует, значит в сохранённой истории есть недопустимый ход.
-            //В таком случае восстановление прекращается.
-            if (!engine.getLegalMoves().contains(move)) {
+                    throw new IOException(
+                            "Incorrect player in move history"
+                    );
+                }
+
+                // Проверяем легальность хода.
+                if (!engine.getLegalMoves().contains(move)) {
+                    throw new IOException(
+                            "Illegal move in saved history: " + move
+                    );
+                }
+
+                // Проверяем SAN-нотацию.
+                String actualNotation =
+                        SanNotation.format(engine, move);
+
+                if (savedMove.notation() == null
+                        || !savedMove.notation().equals(
+                        actualNotation
+                )) {
+
+                    throw new IOException(
+                            "Incorrect SAN notation: "
+                                    + savedMove.notation()
+                    );
+                }
+
+                // Выполняем ход.
+                engine.makeMove(move);
+
+            } catch (IOException exception) {
+                throw exception;
+
+            } catch (RuntimeException exception) {
                 throw new IOException(
-                        "Illegal move in saved history: " + move
+                        "Cannot restore saved move",
+                        exception
                 );
             }
-
-            // Совпадает ли номер хода с текущим номером полного хода.
-            // Совпадает ли игрок из сохранения с игроком, который должен сейчас ходить.
-            if (savedMove.moveNumber()
-                    != state.getFullMoveNumber()
-                    || !savedMove.player().equals(
-                    state.getCurrentPlayer().name()
-            )) {
-                throw new IOException(
-                        "Incorrect move order in saved history"
-                );
-            }
-
-            // выполняем ход
-            engine.makeMove(move);
         }
 
         return state;

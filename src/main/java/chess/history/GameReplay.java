@@ -2,6 +2,7 @@ package chess.history;
 
 import java.util.List;
 
+// Представляет доступ к уже записанному журналу партий
 public class GameReplay {
 
     private final GameLog gameLog;

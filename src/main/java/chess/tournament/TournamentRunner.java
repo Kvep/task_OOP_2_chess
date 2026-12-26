@@ -2,7 +2,7 @@
 package chess.tournament;
 
 import java.util.*;
-import java.util.concurrent.Callable;
+import java.util.concurrent.*;
 
 /**
  * Организует круговой шахматный турнир.
@@ -19,12 +19,24 @@ public class TournamentRunner {
     private final int searchDepth;
     private final int maxPlies;
     private final long seed;
+    private final int gamesPerPair;
+
 
     public TournamentRunner(
             List<BotFactory> participants,
             int searchDepth,
             int maxPlies,
             long seed
+    ) {
+        this(participants, searchDepth, maxPlies, seed, 2);
+    }
+
+    public TournamentRunner(
+            List<BotFactory> participants,
+            int searchDepth,
+            int maxPlies,
+            long seed,
+            int gamesPerPair
     ) {
         if (participants == null || participants.size() < 2) {
             throw new IllegalArgumentException(
@@ -38,9 +50,9 @@ public class TournamentRunner {
             );
         }
 
-        if (searchDepth < 1 || maxPlies < 1) {
+        if (searchDepth < 1 || maxPlies < 1 || gamesPerPair < 1) {
             throw new IllegalArgumentException(
-                    "Depth and max plies must be positive"
+                    "Depth, max plies and games must be positive"
             );
         }
 
@@ -59,7 +71,9 @@ public class TournamentRunner {
         this.searchDepth = searchDepth;
         this.maxPlies = maxPlies;
         this.seed = seed;
+        this.gamesPerPair = gamesPerPair;
     }
+
 
     /**
      * Последовательный запуск турнира.
@@ -76,6 +90,7 @@ public class TournamentRunner {
      *
      * @param threadCount количество потоков
      */
+
     public TournamentResult runParallel(int threadCount)
             throws InterruptedException {
 
@@ -85,39 +100,65 @@ public class TournamentRunner {
             );
         }
 
-        // задача, которая может выполняться в отдельном потоке
-        // и возвращает результат типа GameResult
-        List<Callable<GameResult>> tasks =
-                createTasks();
+        List<Callable<GameResult>> tasks = createTasks();
 
-        ParallelTournamentRunner parallelRunner =
-                new ParallelTournamentRunner(threadCount);
+        int actualThreads = Math.min(threadCount, tasks.size());
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(actualThreads);
 
         try {
-            List<GameResult> games =
-                    parallelRunner.runGames(tasks);
+            // invokeAll сохраняет порядок задач в списке Future
+            List<Future<GameResult>> futures =
+                    executor.invokeAll(tasks);
+
+            List<GameResult> games = new ArrayList<>();
+
+            int completed = 0;
+            int total = futures.size();
+
+            System.out.println("Tournament started!");
+            System.out.println("Games: " + total);
+            System.out.println("Threads: " + actualThreads);
+
+            // Результаты добавляются в исходном порядке задач
+            for (Future<GameResult> future : futures) {
+
+                try {
+                    games.add(future.get());
+                    completed++;
+
+                    if (completed % 50 == 0 || completed == total) {
+                        System.out.printf(
+                                "Completed: %d / %d%n",
+                                completed,
+                                total
+                        );
+                    }
+
+                } catch (ExecutionException exception) {
+                    throw new IllegalStateException(
+                            "Tournament game failed",
+                            exception.getCause()
+                    );
+                }
+            }
 
             return buildResult(games);
 
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw exception;
-
-        } catch (Exception exception) {
-            throw new IllegalStateException(
-                    "Parallel tournament failed",
-                    exception
-            );
+        } finally {
+            executor.shutdown();
         }
     }
+
 
     /**
      * Создаёт список независимых задач турнира.
      */
+
     private List<Callable<GameResult>> createTasks() {
 
-        List<Callable<GameResult>> tasks =
-                new ArrayList<>(); // список задач
+        List<Callable<GameResult>> tasks = new ArrayList<>();
 
         long gameNumber = 0;
 
@@ -128,32 +169,37 @@ public class TournamentRunner {
                 BotFactory first = participants.get(i);
                 BotFactory second = participants.get(j);
 
-                long firstSeed =
-                        deriveGameSeed(seed, gameNumber++);
+                for (int game = 0; game < gamesPerPair; game++) {
 
-                tasks.add(() -> new GameRunner(
-                        first,
-                        second,
-                        searchDepth,
-                        maxPlies,
-                        firstSeed
-                ).run());
+                    // Чередуем цвета, чтобы уравнять условия.
+                    BotFactory white;
+                    BotFactory black;
 
-                long secondSeed =
-                        deriveGameSeed(seed, gameNumber++);
+                    if (game % 2 == 0) {
+                        white = first;
+                        black = second;
+                    } else {
+                        white = second;
+                        black = first;
+                    }
 
-                tasks.add(() -> new GameRunner(
-                        second,
-                        first,
-                        searchDepth,
-                        maxPlies,
-                        secondSeed
-                ).run());
+                    long gameSeed =
+                            deriveGameSeed(seed, gameNumber++);
+
+                    tasks.add(() -> new GameRunner(
+                            white,
+                            black,
+                            searchDepth,
+                            maxPlies,
+                            gameSeed
+                    ).run());
+                }
             }
         }
 
         return tasks;
     }
+
 
     /**
      * Последовательно выполняет те же задачи.
